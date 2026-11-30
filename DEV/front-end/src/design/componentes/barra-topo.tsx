@@ -49,11 +49,14 @@ export function BarraTopo() {
 
   // Fecha o menu Conta ao clicar fora, apertar Esc ou trocar de página.
   useEffect(() => {
-    const fechar = () => menu.current?.removeAttribute("open");
+    const fechar = (restaurarFoco = false) => {
+      menu.current?.removeAttribute("open");
+      if (restaurarFoco) menu.current?.querySelector("summary")?.focus();
+    };
     const aoClicar = (e: MouseEvent) => {
       if (menu.current && !menu.current.contains(e.target as Node)) fechar();
     };
-    const aoTeclar = (e: KeyboardEvent) => { if (e.key === "Escape") fechar(); };
+    const aoTeclar = (e: KeyboardEvent) => { if (e.key === "Escape") fechar(true); };
     document.addEventListener("mousedown", aoClicar);
     document.addEventListener("keydown", aoTeclar);
     return () => {
