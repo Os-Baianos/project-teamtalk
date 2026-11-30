@@ -64,7 +64,7 @@
   border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 6px solid currentColor;
 }
 .menu { position: relative; }
-.menu[open] > summary { color: var(--cor-primaria); }
+.menu[open] > summary { color: #44b9ff; }
 .suspenso {
   position: absolute; top: 100%; left: 0; z-index: 10; min-width: 10rem;
   margin-top: var(--espaco-1);

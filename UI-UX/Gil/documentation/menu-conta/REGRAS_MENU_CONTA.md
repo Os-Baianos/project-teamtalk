@@ -1,65 +1,64 @@
 # TeamTalk — Regras e Interações do Menu Conta
-**Issue:** #134 · **Status:** proposta consolidada para aprovação
+
+**Issue:** #134  
+**Versão documental:** 1.3  
+**Data:** 30/11/2026
 
 ## 1. Gatilho Conta
+
 - Usar o elemento nativo `summary` dentro de `details`.
-- Abrir/fechar por ativação nativa de ponteiro ou teclado.
-- Seta decorativa marcada como não anunciável.
-- Contador de solicitações deve manter nome acessível com o valor completo.
+- Abrir/fechar por interação nativa de ponteiro ou teclado.
+- Seta decorativa não anunciada separadamente.
+- Contador deve expor rótulo acessível com o valor completo.
+- Alvo mínimo conforme `--toque-minimo` (44 px).
 
 ## 2. Navegação e permissões
+
 - Perfil: `/perfil`.
 - Contatos: `/conta/contatos`.
 - Configurações: `/configuracoes`.
-- Admin: `/dev`, renderizado apenas quando `souDevAction()` indicar a condição existente. A autorização real continua no servidor; a presença/ausência do link não substitui proteção de rota/API.
-- Não criar novos destinos nem alterar as regras de autorização.
+- Admin: `/dev`, exibido somente quando `souDevAction()` retorna verdadeiro.
+- A autorização real permanece no servidor.
+- Não criar novos destinos nem alterar permissões.
 
-## 3. Sair
-- Usar o formulário existente com `action={sairAction}`.
-- Preservar a limpeza do cache local e o envio do endpoint quando disponível.
-- Não substituir a action por navegação client-side ou por fluxo paralelo.
-- A validação funcional de encerramento de sessão deverá ser executada em ambiente de teste antes da homologação.
+## 3. Contador
 
-## 4. Alvos e navegação por teclado
-- Links e botão Sair: altura mínima 44 px, via `--toque-minimo`.
-- Gatilho Conta: altura mínima 44 px.
-- Ordem de foco igual à ordem visual/DOM.
-- Escape fecha e devolve foco ao gatilho.
-- Clique externo e mudança de rota fecham o menu.
-- Não usar tabindex positivo.
-- Verificar se foco permanece perceptível em todos os fundos e estados.
+O total é `solicitacoes.recebidas.length), carregado por `lerContaContatos()` e atualizado por `useContatosAoVivo`. Quando maior que zero, aparece no gatilho e em Contatos.
 
-## 5. Responsividade
-- Viewports de referência: 390 × 844 px e 1440 × 900 px.
-- Mesmo componente para mobile e desktop.
-- Breakpoint global do produto: mobile até 719 px; desktop a partir de 720 px. Não adicionar breakpoint específico para o menu.
-- Painel: mínimo 224 px; máximo 288 px, limitado à largura útil do viewport.
-- Garantir ausência de rolagem horizontal e que o painel não seja cortado por ancestrais/viewport.
+## 4. Sair
 
-## 6. Tokens e identidade
-Usar somente os 54 tokens globais da issue #132. Não criar token local, alias, cor ad hoc, espaçamento ou raio alternativo. Em particular:
-- superfícies e texto do topo: `--cor-topo`, `--cor-topo-texto`, `--cor-topo-texto-suave`;
-- destaque e links: `--cor-primaria`, `--cor-link`;
-- borda: `--cor-topo-borda`, `--borda-fina`;
-- foco e toque: `--cor-foco`, `--foco-espessura`, `--foco-distancia`, `--toque-minimo`;
-- tipografia e layout: `--fonte-familia`, `--fonte-sm`, `--peso-forte`, `--espaco-*`, `--raio-*`.
+Preservar o formulário com `action={sairAction}`. O cliente limpa cache e tenta repassar o endpoint armazenado; a action remove a assinatura push quando aplicável, encerra a sessão Supabase e redireciona para `/login`. Testar o fluxo completo em ambiente de teste.
 
-O hover do Menu Conta não usa fundo #232F3E: mantém o fundo transparente e altera somente o texto para `--cor-primaria`. Isso não altera nem amplia o conjunto de tokens globais.
+## 5. Alvos, teclado e fechamento
 
-## 7. Acessibilidade e contraste
-- Texto normal: alvo de contraste mínimo 4,5:1.
-- Indicadores não textuais de foco/controles: alvo mínimo 3:1 contra cores adjacentes.
-- Não transmitir informação apenas por cor.
-- Respeitar `prefers-reduced-motion`.
-- Validar zoom de 200%, reflow, leitor de tela e teclado.
-- A cor `--cor-foco` sobre `--cor-topo` não deve ser tratada como texto; sua adequação deve ser verificada como indicador não textual.
-- A combinação de texto e fundo deve ser medida no estado renderizado, incluindo hover, foco, texto secundário e contador.
+- Gatilho, links e botão Sair com pelo menos 44 px.
+- Foco visível com tokens globais.
+- Escape fecha o painel e tenta restaurar o foco ao gatilho.
+- Clique externo (`mousedown`) e mudança de rota fecham o menu.
+- Não usar `tabindex` positivo.
 
-## 8. Critérios de aceite
-- Destinos, ordem, permissões e action de saída preservados.
-- Todos os alvos do menu com pelo menos 44 px.
-- Foco visível e restauração de foco após Escape.
-- Sem overflow horizontal nos viewports de referência e em largura estreita.
-- Sem movimento quando o usuário solicita redução.
-- Nenhum token novo ou alteração aos 54 tokens.
-- Evidências de teste documentadas antes da declaração de conformidade.
+## 6. Responsividade
+
+- Viewports: 390 × 844 px e 1440 × 900 px.
+- Mesmo componente em mobile e desktop.
+- Breakpoint global: mobile até 719 px; desktop a partir de 720 px.
+- Painel: mínimo 14rem; máximo `min(18rem, calc(100vw - 2 * var(--espaco-3)))`.
+- Validar ausência de overflow/corte em larguras estreitas.
+
+## 7. Tokens e decisões visuais
+
+A fonte única dos **54 tokens globais** é a branch `docs/132-tokens`, arquivos `UI-UX/tokens/teamtalk.tokens.json` e `UI-UX/tokens/teamtalk.css`. Não criar, remover ou alterar tokens nesta issue.
+
+Decisões aprovadas:
+- **Sombra:** manter `0 8px 24px rgb(0 0 0 / 45%)`, preservando a sombra mais intensa atual em vez do valor genérico de `--sombra-painel`.
+- **Animações:** manter os parâmetros atuais no CSS (`.15s`, `.18s`, `.2s`, `.25s` e `.4s`), sem substituí-los por `--duracao-interacao`.
+- **Estado aberto:** usar `#44b9ff), conforme `componentes_observados.barra_topo.valores.menu_aberto` no JSON da issue #132. Esse valor observado não constitui token global novo.
+- Hover das opções permanece com fundo transparente e texto `--cor-primaria`.
+
+## 8. Acessibilidade
+
+- Texto normal: referência mínima de contraste 4,5:1.
+- Indicadores não textuais: referência mínima 3:1 quando aplicável.
+- Validar foco, teclado, leitor de tela, zoom de 200%, reflow e movimento reduzido.
+- Medir cores no estado renderizado, incluindo o novo estado aberto `#44b9ff`.
+- Não declarar conformidade WCAG AA sem evidências de homologação.

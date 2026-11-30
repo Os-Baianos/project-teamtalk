@@ -1,73 +1,87 @@
 # TeamTalk — Especificações do Menu Conta e Sair
+
 **Issue:** #134  
 **Responsável UI/UX:** Gil  
-**Status:** proposta consolidada para aprovação  
-**Branch de trabalho:** `fix/134-menu-conta`
+**Versão documental:** 1.3  
+**Data:** 30/11/2026  
+**Branch de implementação:** `fix/134-menu-conta`
 
 ## 1. Objetivo e escopo
-Documentar o menu Conta existente na barra superior do TeamTalk, sem criar um componente paralelo nem alterar rotas, permissões ou fluxos de autenticação. A implementação de referência é `DEV/front-end/src/design/componentes/barra-topo.tsx` e seu CSS Module correspondente.
 
-Incluído: gatilho Conta, painel suspenso, identificação da sessão, links existentes, opção Sair, estado condicional Admin, responsividade e estados de interação.  
-Fora do escopo: redesign da barra superior, novas opções/rotas, alteração da autenticação, alteração de permissões, mudança de tokens globais ou modificação dos PRs #248 e #249.
+Documentar o Menu Conta existente na barra superior, sem criar componente paralelo nem alterar rotas, permissões ou autenticação.
 
-## 2. Fonte visual única
-A issue #132 consolidou 54 tokens globais. O menu deve consumir esses tokens existentes; não criar variáveis, cores, escalas ou aliases adicionais. A referência de tokens estruturada é `UI-UX/tokens/teamtalk.tokens.json` e sua folha CSS gerada é `UI-UX/tokens/teamtalk.css` na branch da issue #132. A integração definitiva desses arquivos na main continua sujeita ao fluxo do PR #248.
+Arquivos de implementação auditados:
+- `DEV/front-end/src/design/componentes/barra-topo.tsx`
+- `DEV/front-end/src/design/componentes/barra-topo.module.css`
+- `DEV/front-end/src/sessao/acoes.ts`
 
-Tokens relevantes:
-- Fundo da barra/painel: `--cor-topo`
-- Texto no topo: `--cor-topo-texto` e `--cor-topo-texto-suave`
-- Destaque: `--cor-primaria`
-- Link: `--cor-link`
-- Borda: `--cor-topo-borda` e `--borda-fina`
-- Tipografia: `--fonte-familia`, `--fonte-sm`, `--peso-forte`
-- Espaçamento: `--espaco-1`, `--espaco-2`, `--espaco-3`, `--espaco-4`
-- Forma: `--raio-sm`, `--raio-md`
-- Acessibilidade: `--toque-minimo`, `--foco-espessura`, `--foco-distancia`, `--cor-foco`
-- Movimento: `--duracao-interacao`
+Incluído: gatilho Conta, painel suspenso, e-mail da sessão, links existentes, contador de solicitações, Admin condicional, ação Sair, responsividade e estados de interação.
 
-Não usar os valores antigos documentados para hover de MenuAcoes como tokens do Menu Conta. Na implementação desta issue, o hover das opções do Menu Conta é apenas textual: fundo transparente e texto `--cor-primaria`.
+Fora do escopo: redesign da barra superior, novas opções/rotas, alteração de autenticação/permissões, criação/alteração de tokens globais e mudanças nos PRs #248 e #249.
 
-## 3. Estrutura e conteúdo
-O componente é um `details/summary` nativo:
-1. Gatilho `Conta`, com seta e contador de solicitações pendentes quando maior que zero.
+## 2. Fonte de verdade dos tokens
+
+A issue #132 consolidou **54 tokens globais**. A fonte unificada é a branch `docs/132-tokens`, nos arquivos:
+- `UI-UX/tokens/teamtalk.tokens.json`
+- `UI-UX/tokens/teamtalk.css`
+
+A auditoria confirmou 54 declarações no CSS global e 20 referências de tokens no CSS Module do Menu Conta, todas existentes. Nenhum token global foi criado, removido ou alterado nesta issue.
+
+Enquanto o PR #248 não estiver integrado, consultar a branch `docs/132-tokens`. Não utilizar cópias legadas em `UI-UX/Gil/tokens/` como fonte dos tokens unificados.
+
+## 3. Decisões visuais aprovadas para a issue #134
+
+1. **Sombra do painel:** preservar a sombra mais intensa já implementada no CSS: `0 8px 24px rgb(0 0 0 / 45%)`. Embora o token global `--sombra-painel` exista, a decisão aprovada para este componente é manter a sombra atual.
+2. **Animações:** preservar os parâmetros e durações literais atuais do CSS, sem substituí-los por `--duracao-interacao`. Os tempos observados incluem `.15s`, `.18s`, `.2s`, `.25s` e `.4s`, associados às respectivas transições/animações.
+3. **Cor do gatilho no estado aberto:** utilizar `#44b9ff`, conforme o registro `componentes_observados.barra_topo.valores.menu_aberto` em `teamtalk.tokens.json` da issue #132. Esse valor é uma referência observada no JSON, não um token global novo.
+4. Não alterar os 54 tokens globais.
+
+## 4. Estrutura e conteúdo
+
+O componente usa `details/summary`:
+1. Gatilho Conta, seta e contador quando há solicitações recebidas.
 2. E-mail da sessão, quando disponível.
-3. Link Perfil → `/perfil`.
-4. Link Contatos → `/conta/contatos`, com contador quando aplicável.
-5. Link Configurações → `/configuracoes`.
-6. Link Admin → `/dev`, exibido somente quando a condição de conta desenvolvedora é verdadeira.
-7. Formulário Sair conectado a `sairAction`; o handler limpa o cache e repassa o endpoint armazenado quando disponível.
+3. Perfil → `/perfil`.
+4. Contatos → `/conta/contatos`, com contador quando aplicável.
+5. Configurações → `/configuracoes`.
+6. Admin → `/dev`, somente quando `souDevAction()` retorna verdadeiro.
+7. Formulário Sair ligado a `sairAction`.
 
-A ordem acima reflete a implementação auditada. Não inferir nem acrescentar itens.
+Não acrescentar opções ou destinos.
 
-## 4. Dimensões e layout
-- Barra: primeira linha com altura mínima de 56 px; segunda linha de navegação com altura mínima de 48 px.
-- Gatilho Conta: herda o alvo mínimo global de 44 px.
-- Painel: largura mínima de 224 px; largura máxima de 288 px, limitada também à largura disponível do viewport.
-- Alinhamento: painel ancorado à direita do gatilho Conta.
-- Opções e botão Sair: altura mínima de 44 px via `--toque-minimo`.
-- Espaçamentos, bordas, raios e tipografia devem usar tokens existentes.
-- O painel não pode provocar rolagem horizontal em telas estreitas.
+## 5. Contador
 
-Viewports de referência para documentação: mobile 390 × 844 px e desktop 1440 × 900 px. O menu usa o mesmo componente em ambos; não há uma implementação separada por breakpoint. A aplicação mantém a regra global mobile até 719 px e desktop a partir de 720 px, sem criar breakpoint específico para o menu.
+O total corresponde a `solicitacoes.recebidas.length`, carregado por `lerContaContatos()` e atualizado pelo hook `useContatosAoVivo`. Quando maior que zero, aparece no gatilho e na opção Contatos.
 
-## 5. Tipografia e conteúdo
-Usar `--fonte-familia` e `--fonte-sm` para opções e e-mail, com pesos definidos pelos tokens. O e-mail deve truncar visualmente quando exceder a largura do painel, sem quebrar o layout. Os rótulos permanecem em português brasileiro.
+## 6. Dimensões e responsividade
 
-## 6. Estados documentados
-Fechado, aberto, hover e foco são estados distintos. Ver `ESTADOS_MENU_CONTA.md` para especificação detalhada.
+- Primeira linha da barra: `min-height: 3.5rem` (56 px com raiz de 16 px).
+- Segunda linha: `min-height: 3rem` (48 px com raiz de 16 px).
+- Gatilho, opções e Sair: `min-height: var(--toque-minimo)` (44 px).
+- Painel: mínimo 14rem (224 px), máximo `min(18rem, calc(100vw - 2 * var(--espaco-3)))`.
+- Painel ancorado à direita do gatilho.
+- Viewports de referência: mobile 390 × 844 px e desktop 1440 × 900 px.
+- Breakpoint global: mobile até 719 px; desktop a partir de 720 px. Não há breakpoint próprio do menu.
 
-## 7. Critérios de aceite
-- O menu continua sendo o componente existente, sem duplicação.
-- O painel e os links mantêm a ordem e os destinos implementados.
-- Admin só aparece conforme a condição já existente.
-- Sair continua ligado a `sairAction`.
-- Todos os alvos interativos do painel têm pelo menos 44 px de altura.
-- Hover não introduz cor fora dos tokens: apenas texto em `--cor-primaria`.
-- Foco visível usa os tokens globais.
-- O painel respeita a largura do viewport e não causa overflow horizontal.
-- Escape fecha o menu e devolve o foco ao gatilho.
-- Clique externo e navegação fecham o menu.
+Validar overflow e corte em viewports estreitos e zoom de 200%.
+
+## 7. Interação e saída
+
+O painel fecha por clique externo (`mousedown`), Escape e mudança de rota. Escape remove o atributo `open` e tenta devolver o foco ao `summary`.
+
+O formulário Sair usa `sairAction`. No cliente, chama `limparCache()` e tenta obter `CHAVE_ENDPOINT` do `localStorage`; no servidor, remove a assinatura push correspondente quando há endpoint, encerra a sessão Supabase e redireciona para `/login`. A execução completa precisa ser testada em ambiente de teste.
+
+## 8. Critérios de aceite
+
+- Componente, ordem dos links, destinos, permissões e ação de saída preservados.
+- Alvos interativos com pelo menos 44 px.
+- Hover das opções com fundo transparente e texto `--cor-primaria`.
+- Gatilho aberto com cor `#44b9ff).
+- Sombra intensa e animações atuais preservadas.
+- Foco visível e fechamento por Escape/clique externo/rota.
+- Sem overflow nos viewports homologados.
 - Nenhuma alteração aos 54 tokens globais.
 
-## 8. Validação ainda necessária
-A documentação não equivale a homologação. Permanecem pendentes testes renderizados de contraste, navegação por teclado, leitor de tela, zoom de 200%, Chrome Android e Safari iOS. Não declarar conformidade WCAG AA integral antes dos resultados.
+## 9. Homologação pendente
+
+Permanecem pendentes evidências de contraste renderizado, teclado, leitor de tela, zoom/reflow, Chrome Android, Safari iOS, movimento reduzido e fluxo completo de Sair. A documentação não certifica conformidade WCAG AA.

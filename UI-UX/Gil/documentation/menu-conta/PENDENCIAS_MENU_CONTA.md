@@ -1,35 +1,47 @@
 # TeamTalk — Pendências de Validação do Menu Conta
-**Issue:** #134 · **Status:** acompanhamento para homologação
 
-Este documento separa correções de implementação já preparadas das verificações que exigem execução/renderização em navegador ou dispositivo. A conclusão documental não representa certificação de acessibilidade.
+**Issue:** #134  
+**Versão documental:** 1.3  
+**Data:** 30/11/2026
 
-## 1. Correções preparadas na branch fix/134-menu-conta
-| ID | Item | Situação |
+Este documento distingue decisões aprovadas, implementação identificada e testes ainda necessários. A aprovação visual/documental não equivale à homologação técnica.
+
+## 1. Decisões aprovadas nesta revisão
+
+| ID | Item | Decisão |
 |---|---|---|
-| P01 | Alvos de toque das opções e botão Sair com mínimo de 44 px | Código atualizado |
-| P02 | Foco visível com tokens globais | Código atualizado |
-| P03 | Hover sem fundo legado #232F3E; destaque textual com --cor-primaria | Código atualizado |
-| P04 | Limite de largura do painel em viewports estreitos | Código atualizado |
-| P05 | Escape fecha e devolve foco ao gatilho | Código atualizado |
+| D01 | Sombra do painel | Preservar `0 8px 24px rgb(0 0 0 / 45%)`, mais intensa que o token genérico `--sombra-painel` |
+| D02 | Animações | Preservar parâmetros atuais do CSS: `.15s`, `.18s`, `.2s`, `.25s` e `.4s` |
+| D03 | Cor do estado aberto | Aplicar `#44b9ff`, conforme `componentes_observados.barra_topo.valores.menu_aberto` no JSON da issue #132 |
+| D04 | Tokens globais | Manter os 54 tokens da issue #132 sem alterações |
 
-## 2. Validações técnicas pendentes
+## 2. Observações de implementação
+
+- A sombra intensa permanece como valor literal intencional nesta implementação; não substituir pelo token `--sombra-painel`.
+- As durações literais permanecem intencionais conforme a decisão aprovada; não substituir por `--duracao-interacao`.
+- A cor `#44b9ff` é um valor documentado em `componentes_observados` no JSON, não um token global.
+- O CSS do estado aberto deve refletir essa cor diretamente.
+- Nenhuma dessas decisões altera o conjunto de 54 tokens globais.
+
+## 3. Validações técnicas pendentes
+
 | ID | Verificação | Evidência necessária |
 |---|---|---|
-| V01 | Contraste de texto e elementos em todos os estados | Medições de cores efetivamente renderizadas para painel, texto, e-mail, contador, hover e foco |
-| V02 | Teclado | Roteiro com Tab, Shift+Tab, Enter, Espaço e Escape; registrar ordem e retorno do foco |
-| V03 | Leitor de tela | Verificar anúncio do gatilho, estado expandido, contador, links e botão Sair |
-| V04 | Zoom de 200% e reflow | Evidência sem perda de conteúdo ou rolagem horizontal indevida |
-| V05 | Mobile real | Chrome Android, viewport estreito, toque e safe areas |
-| V06 | iOS real | Safari iOS, toque, safe areas e comportamento de foco |
-| V07 | Movimento reduzido | Confirmar ausência de animações com prefers-reduced-motion |
-| V08 | Fluxo Sair | Confirmar execução da sairAction, limpeza de cache e encerramento de sessão em ambiente de teste |
-
-## 3. Critério para WCAG
-Não declarar conformidade integral WCAG AA até concluir as verificações relevantes e registrar evidências. Contraste de texto normal deve atingir 4,5:1; componentes e indicadores não textuais devem atingir 3:1 quando aplicável.
+| V01 | Contraste renderizado | Medições do painel, texto, e-mail, contador, hover, cor aberta e foco |
+| V02 | Teclado | Tab, Shift+Tab, Enter, Espaço e Escape; registrar ordem e retorno do foco |
+| V03 | Leitor de tela | Anúncio do gatilho, estado expandido, contador, links e botão Sair |
+| V04 | Zoom/reflow | Zoom de 200%, sem perda de conteúdo ou rolagem horizontal indevida |
+| V05 | Android | Chrome Android, viewport estreito, toque e safe areas |
+| V06 | iOS | Safari iOS, toque, safe areas e foco |
+| V07 | Movimento reduzido | Confirmar comportamento com `prefers-reduced-motion: reduce` |
+| V08 | Fluxo Sair | Limpeza de cache, remoção de assinatura push, encerramento da sessão e redirect `/login` em ambiente de teste |
+| V09 | Viewports estreitos | Verificar corte e overflow do painel |
 
 ## 4. Dependências e governança
-- Os 54 tokens globais pertencem à issue #132. Não alterar ou duplicar tokens nesta issue.
-- PR #248 (issue #132) permanece separado e não deve ser modificado por esta entrega.
-- PR #249 (issue #133) permanece em rascunho e não deve ser modificado.
-- Mudanças em componente compartilhado exigem acordo de Gil e Luana, conforme `UI-UX/Luana/README.md`.
-- A implementação desta issue está na branch `fix/134-menu-conta`; não integrar à main sem revisão e aprovação.
+
+- Fonte dos 54 tokens: branch `docs/132-tokens`, arquivos `UI-UX/tokens/teamtalk.tokens.json` e `UI-UX/tokens/teamtalk.css`.
+- PR #248 permanece aberto; não foi alterado nesta revisão.
+- PR #249 permanece em rascunho; não foi alterado nesta revisão.
+- Implementação auditada na branch `fix/134-menu-conta`.
+- Acordo de Gil e Luana para os três ajustes visuais foi confirmado pelo usuário.
+- Nenhuma alteração de tokens globais foi realizada.
