@@ -76,7 +76,7 @@
 .suspenso > * + *, .suspenso form + a { border-top: var(--borda-fina) solid var(--cor-topo-borda); }
 .suspenso > a, .suspenso > form { display: block; }
 .opcao { display: flex; align-items: center; width: 100%; box-sizing: border-box; min-height: var(--toque-minimo); padding: var(--espaco-2) var(--espaco-4); color: var(--cor-topo-texto); text-decoration: none; font-size: var(--fonte-sm); }
-@media (hover: hover) { .opcao:hover { background: #232f3e; color: var(--cor-primaria); } }
+@media (hover: hover) { .opcao:hover { background: transparent; color: var(--cor-primaria); } }
 .opcao:focus-visible { outline: var(--foco-espessura) solid var(--cor-foco); outline-offset: calc(var(--foco-distancia) * -1); border-radius: var(--raio-sm); }
 .nav { overflow: visible; flex-wrap: wrap; }
 button.opcao { border-radius: 0; display: flex; align-items: center; width: 100%; min-height: var(--toque-minimo); height: auto; margin: 0; padding: var(--espaco-2) var(--espaco-4); background: none; border: 0; text-align: left; font: inherit; font-size: var(--fonte-sm); line-height: 1.2; cursor: pointer; }
