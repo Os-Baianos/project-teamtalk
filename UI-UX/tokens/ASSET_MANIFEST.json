@@ -1,0 +1,22 @@
+{
+  "issue": 132,
+  "status": "aprovado pelo Gil; revisão da Luana pendente",
+  "reference_images": [
+    {
+      "file": "reference/DesignSystem.png",
+      "dimensions_px": [
+        7680,
+        5120
+      ],
+      "processing": "ampliação de imagem gerada"
+    }
+  ],
+  "documentation": [
+    "teamtalk.css",
+    "teamtalk.tokens.json",
+    "gerar_css.py",
+    "README.md",
+    "REGISTRO_DE_DECISOES.md"
+  ],
+  "manifesto_historico": "../Gil/handoff/ASSET_MANIFEST.json"
+}
