@@ -54,32 +54,32 @@
 }
 
 /* Segunda linha no estilo do AWS Skill Builder */
-.linha + .linha { border-top-color: #5f6b7a; }
+.linha + .linha { border-top-color: var(--cor-topo-borda); }
 .nav { gap: var(--espaco-4); align-items: center; }
 .item { font-size: var(--fonte-sm); gap: var(--espaco-2); list-style: none; cursor: pointer; }
-.item[aria-current="page"] { color: #44b9ff; border-bottom-color: transparent; }
+.item[aria-current="page"] { color: var(--cor-link); border-bottom-color: transparent; }
 .item::-webkit-details-marker { display: none; }
 .seta {
   width: 0; height: 0;
   border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 6px solid currentColor;
 }
 .menu { position: relative; }
-.menu[open] > summary { color: #44b9ff; }
+.menu[open] > summary { color: var(--cor-primaria); }
 .suspenso {
   position: absolute; top: 100%; left: 0; z-index: 10; min-width: 10rem;
   margin-top: var(--espaco-1);
-  background: rgb(22 30 42 / 94%); border: var(--borda-fina) solid #5f6b7a;
+  background: var(--cor-topo); border: var(--borda-fina) solid var(--cor-topo-borda);
   border-radius: var(--raio-md); overflow: hidden; padding: 0;
   -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
   box-shadow: 0 8px 24px rgb(0 0 0 / 45%);
 }
-.suspenso > * + *, .suspenso form + a { border-top: var(--borda-fina) solid #3a4656; }
+.suspenso > * + *, .suspenso form + a { border-top: var(--borda-fina) solid var(--cor-topo-borda); }
 .suspenso > a, .suspenso > form { display: block; }
-.opcao { display: block; width: 100%; box-sizing: border-box; padding: var(--espaco-2) var(--espaco-4); color: var(--cor-topo-texto); text-decoration: none; font-size: var(--fonte-sm); }
+.opcao { display: flex; align-items: center; width: 100%; box-sizing: border-box; min-height: var(--toque-minimo); padding: var(--espaco-2) var(--espaco-4); color: var(--cor-topo-texto); text-decoration: none; font-size: var(--fonte-sm); }
 @media (hover: hover) { .opcao:hover { background: #232f3e; color: var(--cor-primaria); } }
-.opcao:focus-visible { outline: 2px solid #fff; outline-offset: -3px; border-radius: var(--raio-sm, 6px); }
+.opcao:focus-visible { outline: var(--foco-espessura) solid var(--cor-foco); outline-offset: calc(var(--foco-distancia) * -1); border-radius: var(--raio-sm); }
 .nav { overflow: visible; flex-wrap: wrap; }
-button.opcao { border-radius: 0; display: flex; align-items: center; width: 100%; min-height: 0; height: auto; margin: 0; background: none; border: 0; text-align: left; font: inherit; font-size: var(--fonte-sm); line-height: 1.2; cursor: pointer; }
+button.opcao { border-radius: 0; display: flex; align-items: center; width: 100%; min-height: var(--toque-minimo); height: auto; margin: 0; padding: var(--espaco-2) var(--espaco-4); background: none; border: 0; text-align: left; font: inherit; font-size: var(--fonte-sm); line-height: 1.2; cursor: pointer; }
 button.opcao:focus-visible { border-radius: var(--raio-sm); }
 
 .contagem { margin-left: var(--espaco-2); color: var(--cor-primaria); font-weight: var(--peso-forte); }
@@ -97,8 +97,8 @@ button.opcao:focus-visible { border-radius: var(--raio-sm); }
 /* Conta no canto direito da primeira linha, como no AWS Skill Builder. */
 .conta { margin-left: auto; }
 .conta .suspenso { left: auto; right: var(--espaco-3); transform-origin: top right; }
-/* Caixa opaca: a transparência mostrava cores diferentes onde ela cruza a barra e a página. */
-.conta .suspenso { min-width: 14rem; max-width: 18rem; background: #161e2a; }
+/* Caixa opaca: usa a superfície escura compartilhada para manter a mesma cor sobre barra e página. */
+.conta .suspenso { min-width: 14rem; max-width: min(18rem, calc(100vw - 2 * var(--espaco-3))); background: var(--cor-topo); }
 .email {
   padding: var(--espaco-2) var(--espaco-4);
   color: var(--cor-topo-texto-suave);
