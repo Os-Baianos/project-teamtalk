@@ -1,0 +1,43 @@
+# Validação desktop — issue #133
+
+Teste isolado em Chromium, com CSS original do snapshot d2af5a3 e 54 tokens do pacote #132. HTML mínimo simula classes React; não executa React, autenticação, Supabase, eventos ou aplicação completa. Movimento reduzido ativo.
+
+| Viewport | Estado simulado | Lista (px) | Chat (px) | Grid |
+|---|---|---:|---:|---|
+| 390 × 844 | E01 | 390 | 0 | Conforme |
+| 390 × 844 | E02 | 0 | 390 | Conforme |
+| 390 × 844 | E03 | 390 | 0 | Conforme |
+| 719 × 900 | E01 | 719 | 0 | Conforme |
+| 719 × 900 | E02 | 0 | 719 | Conforme |
+| 719 × 900 | E03 | 719 | 0 | Conforme |
+| 720 × 900 | E01 | 352 | 368 | Conforme |
+| 720 × 900 | E02 | 352 | 368 | Conforme |
+| 720 × 900 | E03 | 352 | 368 | Conforme |
+| 1440 × 900 | E01 | 352 | 1088 | Conforme |
+| 1440 × 900 | E02 | 352 | 1088 | Conforme |
+| 1440 × 900 | E03 | 352 | 1088 | Conforme |
+
+12 verificações de largura aprovadas. Seleção, retorno, rolagem real, teclado, zoom, leitores de tela e WCAG integral permanecem pendentes na aplicação. RNF02: decisão do PO.
+
+## Consolidação da etapa 6
+
+Validação dimensional isolada em Chromium concluída: 12/12 verificações de largura conformes; validação funcional da aplicação completa pendente. Ver [VALIDACAO_DESKTOP.md](VALIDACAO_DESKTOP.md).
+
+PT06 parcialmente validada: grid confirmado, usabilidade e overflow reais pendentes. Não houve nova execução de testes nesta consolidação.
+
+## Referências finais e aprovações
+
+| Prancha | SVG (px) | PNG 4x (px) | Situação |
+|---|---|---|---|
+| Desktop1 | 2400 × 2040 | 9600 × 8160 | Aprovada na etapa 4 |
+| Desktop2 | 2400 × 1555 | 9600 × 6220 | Aprovada na etapa 5 |
+| Desktop3 | 2400 × 1500 | 9600 × 6000 | Aprovada na etapa 6 |
+
+Exportações com Roboto, fallback previsto na família Amazon Ember, Helvetica Neue, Roboto, Arial, sans-serif. As pranchas são referências documentais, não capturas da aplicação. Os seis arquivos gráficos foram preservados integralmente.
+
+PR #248 aberto e sem merge na consulta da conferência final de 30/11/2026; revisão da Luana pendente. Revalidado na etapa 7: aberto, sem merge e sem revisões; revalidar antes do merge; não duplicar tokens nem realizar merge próprio.
+
+
+## Integração em dois commits
+
+O primeiro commit contém os 12 arquivos novos. Os quatro arquivos compartilhados serão reconciliados com a main após o merge do [PR #248](https://github.com/Os-Baianos/project-teamtalk/pull/248). Até lá, a referência dos tokens compartilhados está na [branch docs/132-tokens](https://github.com/Os-Baianos/project-teamtalk/tree/docs/132-tokens/UI-UX/tokens); o destino definitivo é `UI-UX/tokens/`. Não duplicar tokens. Não realizar merge da issue #133 antes de resolver a dependência.
