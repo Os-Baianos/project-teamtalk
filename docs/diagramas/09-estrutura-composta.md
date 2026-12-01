@@ -1,51 +1,70 @@
-# Diagrama de estrutura composta — espaço de conversa TeamTalk
+# Diagrama de estrutura composta — workspace de conversa TeamTalk
 
 ## Objetivo
-Detalhar a colaboração interna do componente de conversa, desde a interface móvel até a persistência e a atualização do estado de leitura.
+
+Detalhar as partes que colaboram no workspace integrado: Inbox, preferências privadas, histórico, envio de texto/PDF, atualização Realtime e recibos de leitura.
 
 ## Diagrama
 
 ```mermaid
 flowchart LR
-  USER["Funcionário"]
-  subgraph CHAT["«component» Espaço de conversa"]
-    UI["Tela de conversa<br/>compositor e histórico"]
-    ACTION["Ações de conversa<br/>enviar / consultar"]
-    GUARD["Guardas de sessão<br/>e autorização"]
-    MESSAGE["Serviço de mensagens"]
-    FILE["Validador e serviço PDF"]
-    READ["Serviço de leituras"]
+  USER["Funcionário autenticado"]
+  subgraph WORKSPACE["«component» Workspace / conversa"]
+    INBOX["Inbox: lista/quadro e filtros"]
+    PREF["Preferências privadas: favorito, prioridade e situação"]
+    HISTORY["Histórico paginado"]
+    COMPOSER["Compositor de texto / seletor PDF"]
+    STATE["Estados: carregando, pendente, falha e confirmado"]
+    READ["Observador de visibilidade/foco (>=300 ms)"]
   end
-  DB[("PostgreSQL<br/>messages / participants / reads")]
-  STORE[("Storage privado<br/>PDF")]
-  USER --> UI
-  UI -->|"eventos e comandos"| ACTION
-  ACTION --> GUARD
-  GUARD --> MESSAGE
-  GUARD --> FILE
-  GUARD --> READ
-  MESSAGE -->|"persistir e consultar"| DB
-  FILE -->|"metadados e referência"| DB
-  FILE -->|"objeto PDF"| STORE
-  READ -->|"registrar read_at"| DB
-  DB -->|"dados autorizados"| MESSAGE
-  MESSAGE -->|"estado da conversa"| UI
+  subgraph SERVER["Controle server-side"]
+    AUTH["Sessão + autorização + participação"]
+    MSGAPI["API de conversas e mensagens"]
+    PDFAPI["API PDF: validar/upload/download"]
+    READAPI["API de recibos de leitura"]
+    PREFAPI["API de preferências Inbox"]
+  end
+  subgraph DATA["Supabase"]
+    DB[("PostgreSQL / RLS")]
+    RT["Realtime"]
+    STORE[("Storage privado chat-pdfs")]
+  end
+  USER --> INBOX
+  INBOX <--> PREF
+  INBOX --> HISTORY
+  HISTORY --> COMPOSER
+  COMPOSER --> STATE
+  STATE --> AUTH
+  AUTH --> MSGAPI
+  AUTH --> PDFAPI
+  AUTH --> READAPI
+  PREF --> PREFAPI
+  MSGAPI --> DB
+  PDFAPI --> DB
+  PDFAPI --> STORE
+  READ --> READAPI
+  READAPI --> DB
+  DB --> RT
+  RT --> HISTORY
+  MSGAPI --> STATE
 ```
 
 ## Partes e contratos
-- **Tela de conversa:** apresenta histórico e compositor; não acessa diretamente banco ou Storage.
-- **Ações de conversa:** traduz interações em operações do servidor.
-- **Guardas:** validam sessão, papel, participação e autorização antes da operação.
-- **Serviço de mensagens:** trabalha com texto e metadados de PDF, respeitando o tipo de mensagem.
-- **Validador PDF:** valida conteúdo real, tipo e tamanho; o limite é o definido pelo contrato/configuração vigente.
-- **Serviço de leituras:** registra a visualização pelo destinatário, sem conceder acesso a conversas alheias.
 
-## Interfaces e invariantes
-- Entrada: comandos de envio, consulta e abertura/visualização da conversa.
-- Saída: dados de conversa autorizados, confirmação/falha e estado de leitura.
-- Mensagem aceita: texto ou PDF; imagens e áudio são recusados.
-- Nenhuma parte visual possui credenciais privilegiadas.
-- O diagrama é estrutural/conceitual: as linhas representam contratos lógicos, não garantem que todas as integrações estejam homologadas em produção.
+- **Inbox:** lista conversas autorizadas, com paginação e opções Lista/Quadro.
+- **Preferências:** favoritos, prioridade e situação são persistidos por usuário; não alteram a visão de outros participantes.
+- **Histórico:** consulta mensagens por conversa, com paginação; troca rápida de conversa descarta respostas atrasadas.
+- **Compositor:** envia texto pela API de mensagens ou PDF pela rota específica.
+- **Estado de envio:** feedback pendente/falha; sucesso somente após confirmação do servidor.
+- **Autorização:** valida sessão e participação em cada operação; TI não recebe acesso implícito.
+- **PDF:** conteúdo real, MIME e tamanho são validados; objeto fica em bucket privado e o download é autenticado.
+- **Leitura:** somente a mensagem recebida visível, com foco por pelo menos 300 ms, gera recibo individual.
+- **Realtime:** evento provoca atualização/revalidação de dados; a consulta autorizada continua sendo a fonte do histórico.
+
+## Limites conhecidos
+
+A UI integrada não oferece criação operacional de conversas nem diretório público de funcionários. A homologação de aparelhos físicos, Storage remoto, Realtime em ambiente de destino e capacidade de 900 usuários continua pendente nos roteiros #85–#88.
 
 ## Rastreabilidade
-RF08–RF14, RN04–RN08, RNF11–RNF12 e SEG04–SEG06; [contrato PDF](../contratos-pdf.md) e [modelo de dados](../06-modelo-de-dados.md).
+
+[Integração do MVP](../integracao-mvp.md), [contrato PDF](../contratos-pdf.md), [modelo de dados](../06-modelo-de-dados.md), QA #87 e #88.
