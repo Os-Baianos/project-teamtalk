@@ -32,7 +32,9 @@ As quatro issues continuam abertas. Os roteiros distinguem CI (936 testes + 12 m
 
 ## Diagramas UML
 
-Consulte a pasta [diagramas](diagramas/README.md), que reúne os diagramas de caso de uso, máquina de estados, temporização e atividades, com explicações e rastreabilidade dos requisitos.
+A pasta [diagramas](diagramas/README.md) agora reúne dez diagramas: caso de uso, máquina de estados, temporização, atividades, classes, componentes, implantação, pacotes, estrutura composta e perfil UML. Os arquivos Mermaid são visualizados diretamente no GitHub; o diagrama de temporização também possui SVG e fonte PlantUML editável.
+
+Os diagramas são modelos documentais alinhados aos requisitos, arquitetura, contratos e migrations. Eles distinguem funcionalidades previstas de integrações ainda dependentes de homologação e não devem ser interpretados como prova isolada de implantação ou conclusão de funcionalidades.
 
 ## Como interpretar esta documentação
 
