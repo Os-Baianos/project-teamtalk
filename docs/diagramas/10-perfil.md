@@ -1,7 +1,8 @@
-# Diagrama de perfil UML — TeamTalk
+# Diagrama de perfil UML — convenções do TeamTalk integrado
 
 ## Objetivo
-Definir estereótipos e propriedades de modelagem úteis para interpretar os elementos do TeamTalk. O perfil é uma extensão conceitual UML para documentação; não cria tabelas, permissões ou recursos em tempo de execução.
+
+Definir estereótipos usados para documentar características recorrentes do MVP. O perfil é uma convenção de modelagem: não cria tabelas, endpoints, permissões nem recursos em tempo de execução.
 
 ## Perfil
 
@@ -21,52 +22,64 @@ class Node {
 class Entity {
   <<metaclass>>
 }
-class SecureOperation {
-  <<stereotype>>
-  +requiresAuthenticatedUser: Boolean
-  +requiresServerAuthorization: Boolean
-}
 class MobileClient {
   <<stereotype>>
-  +supportedPlatforms: Android | iOS
-  +accessMode: Browser
+  +platforms: Android | iOS
+  +access: Browser
+  +storeInstallRequired: false
 }
-class ProtectedData {
+class ServerAuthorized {
   <<stereotype>>
-  +accessPolicy: RLS
-  +containsPersonalData: Boolean
+  +sessionValidated: true
+  +authorizationOnServer: true
 }
-class PdfAttachment {
+class RlsProtected {
   <<stereotype>>
-  +allowedMime: application/pdf
+  +databasePolicy: RLS
+  +participantScoped: true
+}
+class PrivatePdf {
+  <<stereotype>>
+  +bucket: chat-pdfs
+  +download: AuthenticatedRoute
   +contentValidation: Required
 }
-class ExternalService {
+class ExternalIntegration {
   <<stereotype>>
-  +operationalStatus: Planned | Integrated | ToVerify
+  +status: CodeIntegrated | ConfigurationRequired | FieldValidationPending
 }
 Actor ..> Element
 Component ..> Element
 Node ..> Element
 Entity ..> Element
-SecureOperation ..> Component : extends
 MobileClient ..> Node : extends
-ProtectedData ..> Entity : extends
-PdfAttachment ..> Entity : extends
-ExternalService ..> Component : extends
+ServerAuthorized ..> Component : extends
+RlsProtected ..> Entity : extends
+PrivatePdf ..> Component : extends
+ExternalIntegration ..> Component : extends
 ```
 
-## Aplicação dos estereótipos
-| Estereótipo | Aplicação no TeamTalk | Restrição |
+## Aplicação no MVP
+
+| Estereótipo | Aplicação | Regra documentada |
 |---|---|---|
-| `«MobileClient»` | Navegador em smartphone Android/iOS | Acesso web móvel; não implica aplicativo de loja |
-| `«SecureOperation»` | Login, envio de mensagem, gestão de contas e leitura | Autenticação e autorização verificadas no servidor |
-| `«ProtectedData»` | Conversas, mensagens, PDFs e auditoria | RLS e regras de acesso; privacidade por participante |
-| `«PdfAttachment»` | Anexo de mensagem | Somente PDF validado; sem imagem ou áudio |
-| `«ExternalService»` | Supabase, Storage e e-mail | Registrar se planejado, integrado ou ainda a verificar |
+| `«MobileClient»` | Chrome Android / Safari iOS | Acesso pelo navegador móvel; não exige instalação por loja. Desktop/iPad são bloqueados pela regra de dispositivo. |
+| `«ServerAuthorized»` | Mensagens, leituras, PDF e administração | Validar sessão e permissão no servidor; ações TI chamam `exigirAdminTI()`. |
+| `«RlsProtected»` | Conversas, mensagens, leituras, grupos e auditoria | RLS e participação limitam dados; Admin TI não lê conversas sem participar. |
+| `«PrivatePdf»` | Anexos de mensagem | Bucket privado `chat-pdfs`, validação do conteúdo e download autenticado. |
+| `«ExternalIntegration»` | Auth, PostgreSQL, Realtime, Storage, e-mail e hospedagem | Distinguir código integrado de configuração remota e aceite em campo. |
+
+## Estados de evidência
+
+- **CodeIntegrated:** implementação presente e coberta por testes automatizados.
+- **ConfigurationRequired:** exige chaves, projeto remoto, bucket, domínio/remetente ou configuração externa.
+- **FieldValidationPending:** depende de teste em aparelhos físicos, serviço remoto ou evidência de homologação.
+- **NotPartOfMVP:** recurso explicitamente fora do escopo atual (por exemplo, áudio, fotos como anexos, push e modo offline).
 
 ## Nota de conformidade
-Este perfil documenta convenções. Valores como `Planned`, `Integrated` e `ToVerify` devem ser atualizados conforme evidências de implantação e homologação. O perfil não substitui os requisitos, contratos, migrations ou políticas RLS.
+
+Não classificar toda integração como “produção” apenas porque o código existe. Consultar [README](../../README.md), [homologação Vercel/Supabase](../homologacao-vercel-supabase.md) e issues #85–#88 antes de atualizar o estado de evidência.
 
 ## Rastreabilidade
-RNF01, RNF11–RNF14, SEG01–SEG07 e [arquitetura](../05-arquitetura-e-execucao.md).
+
+RNF01, RNF11–RNF14, SEG01–SEG07, [arquitetura](../05-arquitetura-e-execucao.md) e [integração do MVP](../integracao-mvp.md).
