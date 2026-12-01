@@ -1,7 +1,8 @@
-# Diagrama de classes — TeamTalk
+# Diagrama de classes — modelo integrado TeamTalk
 
 ## Objetivo
-Representar o modelo de domínio documentado nas migrations e no dicionário de dados. A identidade fica no Supabase Auth; os perfis, grupos, conversas, mensagens, leituras e auditoria ficam no schema `public`.
+
+Representar as entidades persistidas pelo modelo PostgreSQL integrado, com identidade no Supabase Auth, perfis e grupos de liberação, conversas, mensagens, leituras e auditoria. Preferências da Inbox são privadas por usuário e persistidas pela entrega #98.
 
 ## Diagrama
 
@@ -37,6 +38,7 @@ class Conversation {
   +String title
   +UUID createdBy
   +DateTime createdAt
+  +DateTime updatedAt
 }
 class ConversationParticipant {
   +UUID conversationId
@@ -68,26 +70,38 @@ class AuditLog {
   +JSON details
   +DateTime createdAt
 }
+class InboxPreference {
+  +UUID userId
+  +JSON preferences
+  +DateTime updatedAt
+}
 AuthUser "1" --> "1" User : identidade
-User "1" --> "0..*" ReleaseGroupMember : participa
-ReleaseGroup "1" --> "0..*" ReleaseGroupMember : contém
+User "1" --> "0..*" ReleaseGroupMember : membro
+ReleaseGroup "1" --> "0..*" ReleaseGroupMember : possui
 User "1" --> "0..*" ConversationParticipant : participa
 Conversation "1" --> "1..*" ConversationParticipant : participantes
 User "1" --> "0..*" Message : envia
 Conversation "1" --> "0..*" Message : contém
-Message "1" --> "0..*" MessageRead : leituras
+Message "1" --> "0..*" MessageRead : recibos
 User "1" --> "0..*" MessageRead : registra
 User "0..1" --> "0..*" AuditLog : ator
-User "0..1" --> "0..*" AuditLog : usuário alvo
+User "0..1" --> "0..*" AuditLog : alvo
+User "1" --> "0..*" InboxPreference : preferências
 ```
 
-## Restrições do domínio
-- `User.role`: `employee` ou `it_admin`; `User.status`: `pending`, `active`, `blocked` ou `disabled`.
-- Conversas podem ser diretas ou em grupo. A participação é representada por `ConversationParticipant`.
-- Mensagens têm tipo `text` ou `pdf`. Texto exige corpo; PDF exige caminho e nome do anexo. Não modelar foto, áudio ou outros formatos.
-- `ReleaseGroupMember`, `ConversationParticipant` e `MessageRead` possuem chaves compostas conforme o modelo físico.
-- As associações indicam o modelo de dados, não concedem permissões. A leitura é limitada por RLS e participação autorizada.
-- O diagrama não implica que todas as operações de gravação estejam liberadas para clientes; consultar migrations e contratos de implementação.
+## Regras do modelo
 
-## Fonte e rastreabilidade
-Baseado em [modelo e dicionário de dados](../06-modelo-de-dados.md), migrations do Supabase e requisitos RF04–RF15, RN01–RN10 e SEG04–SEG07.
+- Papéis: `employee` e `it_admin`; estados de conta: `pending`, `active`, `blocked` e `disabled`.
+- Conversas: `direct` ou `group`. A participação é explícita; ser Admin TI não concede acesso implícito ao conteúdo.
+- Mensagens: `text` ou `pdf`. Texto exige corpo; PDF exige caminho e nome do anexo.
+- `ReleaseGroupMember`, `ConversationParticipant` e `MessageRead` usam chaves compostas.
+- Preferências da Inbox pertencem ao usuário e não alteram a visualização dos demais. Os campos internos devem seguir a migration/contrato da entrega #98.
+- RLS protege leitura; gravações privilegiadas passam por serviços/rotas protegidos. O diagrama não concede permissões.
+
+## Nota de precisão
+
+A tabela `InboxPreference` representa a persistência da entrega #98 em nível conceitual; para os nomes e restrições físicos, prevalecem a migration correspondente e o contrato de integração. O esquema central e as oito tabelas originais estão descritos em [modelo de dados](../06-modelo-de-dados.md).
+
+## Rastreabilidade
+
+[Modelo de dados](../06-modelo-de-dados.md), [integração do MVP](../integracao-mvp.md), entregas #78–#80 e #98.
