@@ -1,52 +1,64 @@
-# Diagrama de implantação — TeamTalk
+# Diagrama de implantação — ambientes TeamTalk
 
 ## Objetivo
-Representar os nós e ambientes previstos/documentados para acesso móvel. O diagrama diferencia a arquitetura lógica dos serviços cuja publicação ou homologação ainda depende de evidência operacional.
 
-## Diagrama
+Atualizar a topologia para a arquitetura integrada do MVP sem confundir integração de código com implantação já homologada. O acesso de usuário é por navegador móvel; Next.js e Supabase são os serviços de aplicação e dados.
+
+## Diagrama lógico de implantação
 
 ```mermaid
 flowchart TB
   subgraph CLIENT["Dispositivo do usuário"]
-    MOBILE["Smartphone<br/>Chrome Android / Safari iOS"]
-    BROWSER["Navegador móvel"]
-    MOBILE --> BROWSER
+    PHONE["Smartphone Android / iPhone"]
+    BROWSER["Chrome Android / Safari iOS"]
+    PHONE --> BROWSER
   end
-  subgraph HOST["Ambiente de hospedagem Next.js"]
-    EDGE["HTTPS / entrada web"]
-    APP["Aplicação TeamTalk<br/>Next.js + TypeScript"]
-    EDGE --> APP
+  subgraph HOST["Nó de aplicação — Next.js"]
+    ENTRY["HTTPS / App Router / Middleware"]
+    SERVER["Rotas API e Server Actions"]
+    CONTROL["controle-base-main: regras server-side"]
+    UI["design-em-react: interface mobile"]
+    ENTRY --> SERVER
+    SERVER --> CONTROL
+    ENTRY --> UI
   end
   subgraph SUPA["Projeto Supabase"]
-    AUTH["Supabase Auth<br/>identidade e sessão"]
-    DB[("PostgreSQL<br/>schema public + RLS")]
-    STORAGE[("Storage privado<br/>objetos PDF")]
+    AUTH["Supabase Auth / sessão"]
+    DB[("PostgreSQL: public + RLS + RPC")]
+    RT["Realtime: messages / message_reads"]
+    STORAGE[("Storage privado: chat-pdfs")]
     AUTH --> DB
   end
-  MAIL["Serviço de e-mail corporativo"]
-  BROWSER -->|"HTTPS"| EDGE
-  APP -->|"SSR / API segura"| AUTH
-  APP -->|"consultas autorizadas"| DB
-  APP -.->|"upload/download autenticado"| STORAGE
-  APP -.->|"credenciais iniciais"| MAIL
+  EMAIL["Provedor de e-mail configurado"]
+  BROWSER -->|"HTTPS"| ENTRY
+  CONTROL --> AUTH
+  CONTROL --> DB
+  DB --> RT
+  CONTROL -->|"upload/download autenticado"| STORAGE
+  CONTROL -.->|"envio de credencial inicial"| EMAIL
 ```
 
-## Nós e artefatos
-| Nó | Artefatos / responsabilidade | Situação documental |
-|---|---|---|
-| Smartphone | Chrome Android ou Safari iOS; interface responsiva | Público-alvo e navegadores previstos |
-| Hospedagem web | Next.js, rotas e camada de controle | Vercel consta no planejamento; implantação efetiva deve ser confirmada |
-| Supabase Auth | Identidade e sessão | Integração documentada |
-| PostgreSQL | Dados, funções e RLS | Migrations presentes no repositório |
-| Storage privado | Arquivos PDF | Contrato técnico; validar configuração e aceite operacional |
-| E-mail | Envio de credenciais iniciais | Integração/configuração operacional pendente de evidência |
+## Nós, artefatos e evidências
 
-## Restrições
-- Produção deve usar HTTPS; segredos de servidor nunca devem ser enviados ao navegador.
-- O acesso funcional é pelo navegador móvel, sem exigir instalação por loja de aplicativos.
-- O bloqueio de desktop é uma regra de acesso, não uma fronteira de segurança suficiente.
-- A estimativa de aproximadamente 900 pessoas representa dimensão de planejamento, não comprovação de capacidade por teste de carga.
-- Linhas tracejadas representam integrações cuja disponibilidade operacional deve ser verificada; não afirmam que o serviço já está implantado.
+| Nó | Artefatos / responsabilidade | Situação |
+|---|---|---|
+| Smartphone | Chrome Android / Safari iOS; UI responsiva; bloqueio de desktop e iPad | Regra e testes automatizados integrados; homologação física pendente (#85) |
+| Aplicação Next.js | Rotas, middleware, APIs e Server Actions | Código integrado; hospedagem de produção precisa ser confirmada (#92/#85) |
+| Controle | Auth, chat, Inbox, PDF, administração, grupos, auditoria e e-mail | Código integrado e coberto por CI |
+| Supabase Auth | Login, sessão, usuários e troca de senha | Integração implementada; validar projeto remoto e fluxo GoTrue real (#86) |
+| PostgreSQL | Migrations, tabelas, RPC, RLS e preferências | Migrations versionadas; homologar no projeto de destino |
+| Realtime | Publicação de mensagens e recibos de leitura | Integração de código presente; validar conexões e autorização remotas (#87) |
+| Storage | Bucket privado `chat-pdfs`, upload e download autenticados | Rotas e contrato implementados; validar bucket/policies reais (#88) |
+| E-mail | Credenciais iniciais individuais | Integração com provedor configurável; requer segredo, remetente/domínio e envio real (#86) |
+
+## Requisitos operacionais
+
+- Produção deve usar HTTPS; segredos privilegiados permanecem no servidor.
+- Acesso via navegador móvel, sem instalação por loja de aplicativos.
+- O filtro de dispositivo é uma restrição de uso, não substitui autenticação, RBAC ou RLS.
+- Cerca de 900 usuários é projeção de expansão, não capacidade validada por teste de carga.
+- O diagrama é uma topologia lógica/de referência. Não afirma que Vercel, Supabase remoto, Storage ou e-mail já estejam homologados em produção.
 
 ## Rastreabilidade
-[Arquitetura e execução](../05-arquitetura-e-execucao.md), RNF01–RNF08, RNF14 e SEG01–SEG06.
+
+[README](../../README.md), [homologação Vercel/Supabase](../homologacao-vercel-supabase.md), [integração](../integracao-mvp.md) e QA #85–#88.
