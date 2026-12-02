@@ -8,12 +8,12 @@ Aplicar a migration aditiva `20261119003000_secure_pdf_attachments.sql` e config
 
 | Variável | Valor / finalidade |
 |---|---|
-| `PDF_MAX_BYTES` | Inteiro positivo em bytes. Padrão local `10485760` (10 MiB); na Vercel `4000000` (inclusive sem variável explícita). Configuração inválida falha com 500. |
+| `PDF_MAX_BYTES` | Inteiro positivo em bytes. Limite funcional acordado: `50000000` (50 MB). Configuração inválida falha com 500. A rota HTTP direta por Vercel Function continua limitada pelo teto de payload da plataforma; não configurar 50 MB nessa rota até que a arquitetura de ingresso seja adaptada. |
 | `SUPABASE_SERVICE_ROLE_KEY` | Chave exclusiva do servidor, sem prefixo `NEXT_PUBLIC_`, usada apenas nos bytes de Storage após autorização. |
 | `NEXT_PUBLIC_SUPABASE_URL` | URL do projeto Supabase existente. |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Chave pública existente do cliente de sessão; as mensagens continuam sujeitas à RLS. |
 
-O limite do proxy/hosting e o limite global de Storage do projeto precisam comportar `PDF_MAX_BYTES` e, para a requisição, mais 64 KiB de overhead multipart. O bucket não fixa um segundo limite de 10 MiB: o limite configurável é aplicado pelo servidor aos bytes reais, além dos limites de infraestrutura.
+O limite do proxy/hosting e o limite global de Storage do projeto precisam comportar `PDF_MAX_BYTES` e, para a requisição, mais 64 KiB de overhead multipart. O bucket não fixa um segundo limite de tamanho: o limite funcional de 50.000.000 bytes deve ser aplicado pelo servidor aos bytes reais, além dos limites de infraestrutura. Na Vercel, a rota por Function não recebe atualmente um corpo de 50 MB; a arquitetura de upload precisa ser adaptada e homologada antes de declarar esse limite disponível em produção.
 
 O bucket `chat-pdfs` é privado, aceita MIME `application/pdf` e bloqueia acesso direto por `anon` e `authenticated`, inclusive diante de policies genéricas. O navegador não recebe chave privilegiada, caminho de Storage nem URL pública/assinada. Upload direto e geração de signed upload URLs ficam fechados para impedir que um cliente ignore o parser.
 
@@ -25,7 +25,7 @@ Enviar `multipart/form-data` com **exatamente um campo `arquivo`**, contendo um 
 
 Validações obrigatórias no servidor:
 
-- Leitura do corpo interrompida acima do limite mais 64 KiB, mesmo sem `Content-Length` ou com tamanho declarado falso.
+- Leitura do corpo interrompida acima de `PDF_MAX_BYTES` mais 64 KiB, mesmo sem `Content-Length` ou com tamanho declarado falso; o caminho de ingresso escolhido deve suportar esse volume sem permitir que o cliente contorne a validação do servidor.
 - Tamanho real do arquivo dentro de `PDF_MAX_BYTES`; MIME exatamente `application/pdf` e nome terminado em `.pdf`, de até 180 bytes UTF-8, sem separadores de caminho ou controles.
 - Magic bytes `%PDF-` no início, versão PDF, `startxref` apontando para tabela/stream xref e encerramento `%%EOF` sem dados extras.
 - Parser `pdf-lib` em modo de rejeição de objetos inválidos, catálogo e árvore com pelo menos uma página válida. Aceita xref clássico e comprimido. PDFs criptografados, truncados ou sem páginas são rejeitados porque a estrutura não pode ser validada.
