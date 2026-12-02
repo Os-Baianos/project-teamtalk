@@ -125,6 +125,36 @@
         7200
       ],
       "status": "approved"
+    },
+    {
+      "file": "references/desktop/Desktop1.png",
+      "dimensions_px": [
+        9600,
+        8160
+      ],
+      "status": "approved",
+      "source": "documentation/desktop/vetores/Desktop1.svg",
+      "sha256": "87722f7a3eb4c38355bcc338b630b854234a82f5299b20228fd16deb33624e6a"
+    },
+    {
+      "file": "references/desktop/Desktop2.png",
+      "dimensions_px": [
+        9600,
+        6220
+      ],
+      "status": "approved",
+      "source": "documentation/desktop/vetores/Desktop2.svg",
+      "sha256": "3f79828beb9c6ed8b3a46465beaa4de147bc66771343b6008d54476b345ad10d"
+    },
+    {
+      "file": "references/desktop/Desktop3.png",
+      "dimensions_px": [
+        9600,
+        6000
+      ],
+      "status": "approved",
+      "source": "documentation/desktop/vetores/Desktop3.svg",
+      "sha256": "c03ebbdc7ae79d48b56fab8a8d2588c958edec06eb9564b78390dc52853e213f"
     }
   ],
   "approved_boards": [
@@ -133,7 +163,10 @@
     "Lista de Conversas — Prancha 3: Regras e Handoff",
     "Tela Conversa — Prancha 1: Design Visual",
     "Tela Conversa — Prancha 2: Estados e Interações",
-    "Tela Conversa — Prancha 3: Regras e Handoff"
+    "Tela Conversa — Prancha 3: Regras e Handoff",
+    "Desktop — Prancha 1: Design Visual",
+    "Desktop — Prancha 2: Estados e Interações",
+    "Desktop — Prancha 3: Regras e Especificações"
   ],
   "documentation": [
     "documentation/lista-de-conversas/TeamTalk_Lista_de_Conversas.docx",
@@ -144,6 +177,29 @@
     "handoff/REGISTRO_DE_DECISOES.md",
     "../tokens/teamtalk.tokens.json",
     "../tokens/teamtalk.css",
-    "../tokens/reference/DesignSystem.png"
-  ]
+    "../tokens/reference/DesignSystem.png",
+    "documentation/desktop/ESPECIFICACOES_DESKTOP.md",
+    "documentation/desktop/ESTADOS_DESKTOP.md",
+    "documentation/desktop/PENDENCIAS_DESKTOP.md",
+    "documentation/desktop/README.md",
+    "documentation/desktop/VALIDACAO_DESKTOP.md",
+    "documentation/desktop/vetores/Desktop1.svg",
+    "documentation/desktop/vetores/Desktop2.svg",
+    "documentation/desktop/vetores/Desktop3.svg"
+  ],
+  "desktop_issue_133": {
+    "review": "Luana pendente",
+    "dependency": "PR #248",
+    "graphic_sha256": {
+      "Desktop1.png": "87722f7a3eb4c38355bcc338b630b854234a82f5299b20228fd16deb33624e6a",
+      "Desktop1.svg": "27ee86ff4854e64b5ca601c6b4774e79bb4e0dd236b4c16143149bb4b25476f2",
+      "Desktop2.png": "3f79828beb9c6ed8b3a46465beaa4de147bc66771343b6008d54476b345ad10d",
+      "Desktop2.svg": "7953d033c8883dff3c25c8d72af611e1e6ebe8131d9e96e4775a0c1ec0c66eab",
+      "Desktop3.png": "c03ebbdc7ae79d48b56fab8a8d2588c958edec06eb9564b78390dc52853e213f",
+      "Desktop3.svg": "27d24384e2405bb04343bbd31bdd23cd98aebb5466d573b2b26f07ca661187a9"
+    },
+    "integration": "O PR #248 foi integrado à main em 02/12/2026. A fonte compartilhada vigente é `UI-UX/tokens/`; os 54 tokens globais foram conferidos entre CSS e JSON, sem divergências. A branch foi sincronizada com a main no commit 25bd941, sem conflitos Git. Conferência visual confirmada pelo responsável UI/UX; revisão definitiva da issue #133, testes funcionais, WCAG AA integral e decisão RNF02 pelo PO permanecem pendentes. Não duplicar tokens nem realizar merge automático.",
+    "pull_request": "https://github.com/Os-Baianos/project-teamtalk/pull/249",
+    "dependency_status": "PR #248 integrado em 02/12/2026; branch sincronizada no commit 25bd941"
+  }
 }
