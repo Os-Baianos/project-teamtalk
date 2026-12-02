@@ -33,7 +33,7 @@ export function formatarTamanho(bytes: number) {
 export function validarArquivo(f: File): string | null {
   if (f.size === 0) return "Esse arquivo está vazio.";
   if (f.size > LIMITE_ANEXO) return "Limite de tamanho ultrapassado: o arquivo passa de 50 MB.";
-  if (!TIPOS_ANEXO.includes(f.type)) return "Esse tipo de arquivo não é aceito. Envie imagem, vídeo, PDF, Word, Excel, PowerPoint, TXT, CSV ou ZIP.";
+  if (f.type !== "application/pdf") return "Só é possível enviar arquivos PDF.";
   return null;
 }
 

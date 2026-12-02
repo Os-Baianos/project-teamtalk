@@ -175,7 +175,7 @@ export function TelaConversas({
   function escolher(f: File | null | undefined) {
     if (!f) return;
     const motivo = validarArquivo(f);
-    if (motivo) { setErro(motivo); return; }
+    if (motivo) { setAviso(motivo); return; }
     setErro("");
     setEditando(null);
     setArquivo(f);
