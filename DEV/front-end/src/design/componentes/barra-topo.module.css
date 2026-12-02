@@ -91,8 +91,8 @@ button.opcao:focus-visible { border-radius: var(--raio-sm); }
   .opcao { transition: background-color .15s ease, color .15s ease; }
   .opcao:not(:disabled):hover, .opcao:not(:disabled):active { transform: none; box-shadow: none; }
   .seta { transition: transform .2s ease; }
-  .menu[open] .seta { transform: rotate(180deg); }
 }
+.menu[open] .seta { transform: rotate(180deg); }
 
 /* Conta no canto direito da primeira linha, como no AWS Skill Builder. */
 .conta { margin-left: auto; }
