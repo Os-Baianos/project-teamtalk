@@ -108,3 +108,11 @@ button.opcao:focus-visible { border-radius: var(--raio-sm); }
 
 /* "Conta" na primeira linha: sem a borda de 3px das abas, que empurrava o texto para cima. */
 .conta > summary { border-bottom: 0; }
+
+/* Celular: abas centralizadas, do mesmo tamanho e com contorno para demarcar cada uma. */
+@media (max-width: 640px) {
+  .linha + .linha { justify-content: center; padding-top: var(--espaco-2); padding-bottom: var(--espaco-2); }
+  .nav { flex: 1; justify-content: center; flex-wrap: nowrap; gap: var(--espaco-2); }
+  .nav .item { flex: 1; justify-content: center; min-height: 2.5rem; padding: 0 var(--espaco-2); border: var(--borda-fina) solid #5f6b7a; border-radius: var(--raio-sm); }
+  .nav .item[aria-current="page"] { border-color: #44b9ff; }
+}
