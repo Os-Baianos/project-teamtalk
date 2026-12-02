@@ -112,5 +112,5 @@ button.opcao:focus-visible { border-radius: var(--raio-sm); }
 /* Celular: abas centralizadas. */
 @media (max-width: 640px) {
   .linha + .linha { justify-content: center; }
-  .nav { justify-content: center; }
+  .nav { justify-content: center; gap: var(--espaco-6); }
 }
