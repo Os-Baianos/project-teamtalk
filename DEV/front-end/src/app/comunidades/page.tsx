@@ -220,7 +220,7 @@ export default function PaginaComunidades() {
     return ok;
   }
 
-  const { pessoas, enquetes, votar, encerrar } = useExtras(meuId, mensagens);
+  const { pessoas, enquetes, votar, encerrar, agendar } = useExtras(meuId, mensagens);
 
   function acrescentar(mensagem: Mensagem) {
     setMensagens((atual) => (atual.some((x) => x.id === mensagem.id) ? atual : [...atual, mensagem]));
@@ -244,6 +244,7 @@ export default function PaginaComunidades() {
     },
     aoVotar: votar,
     aoEncerrar: encerrar,
+    aoAgendar: agendar,
   };
 
   const nomeDe = (id: string) => (id === meuId ? "Você" : autores[id]?.nome ?? membros.find((m) => m.id === id)?.nome ?? "Ex-membro");

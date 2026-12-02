@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { criarClienteNavegador } from "../supabase/navegador";
 import type { Mensagem } from "./acoes";
-import { lerEnquetes, lerPessoas, votarEnquete } from "./extras";
+import { agendarEnquete, lerEnquetes, lerPessoas, votarEnquete } from "./extras";
 import type { DadosEnquete, PessoaCartao } from "./extras";
 import { encerrarEnqueteAction } from "./extras-acoes";
 
@@ -36,6 +36,15 @@ export function useExtras(meuId: string | null, mensagens: Mensagem[]) {
     if (faltam.length === 0) return;
     void lerPessoas(faltam).then((novas) => setPessoas((a) => ({ ...a, ...novas })));
   }, [idsPessoa, pessoas]);
+
+  // Enquete com prazo: quando chega a hora, a tela passa a mostrar "encerrada" sem precisar recarregar.
+  useEffect(() => {
+    const prazos = Object.values(enquetes).filter((e) => !e.encerrada && e.encerraEm).map((e) => Date.parse(e.encerraEm as string));
+    if (prazos.length === 0) return;
+    const espera = Math.min(...prazos) - Date.now() + 500;
+    const t = setTimeout(() => void recarregar(), Math.min(Math.max(espera, 500), 2 ** 31 - 1));
+    return () => clearTimeout(t);
+  }, [enquetes, recarregar]);
 
   // Voto novo, enquete criada ou encerrada: atualiza na hora.
   useEffect(() => {
@@ -75,5 +84,11 @@ export function useExtras(meuId: string | null, mensagens: Mensagem[]) {
     return ok;
   }
 
-  return { pessoas, enquetes, votar, encerrar };
+  async function agendar(msg: string, quando: string | null) {
+    const ok = await agendarEnquete(msg, quando);
+    if (ok) await recarregar();
+    return ok;
+  }
+
+  return { pessoas, enquetes, votar, encerrar, agendar };
 }

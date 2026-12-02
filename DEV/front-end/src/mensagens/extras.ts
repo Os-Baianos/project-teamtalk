@@ -6,7 +6,7 @@ import { criarClienteNavegador } from "../supabase/navegador";
 
 export type PessoaCartao = { id: string; nome: string; arroba: string; fotoUrl: string | null };
 export type OpcaoEnquete = { id: string; texto: string; votos: number; meuVoto: boolean; /** Quem votou (vazio em enquete anônima). */ votantes: PessoaCartao[] };
-export type DadosEnquete = { multipla: boolean; anonima: boolean; encerrada: boolean; total: number; opcoes: OpcaoEnquete[] };
+export type DadosEnquete = { multipla: boolean; anonima: boolean; encerrada: boolean; /** Prazo para fechar sozinha (ISO) ou null. */ encerraEm: string | null; total: number; opcoes: OpcaoEnquete[] };
 
 const banco = () => criarClienteNavegador();
 
@@ -23,12 +23,12 @@ export async function lerEnquetes(msgs: string[], meuId: string): Promise<Record
   if (msgs.length === 0) return {};
   const supabase = banco();
   const [enq, ops, votos] = await Promise.all([
-    supabase.from("enquetes").select("mensagem_id, multipla, anonima, encerrada_em").in("mensagem_id", msgs),
+    supabase.from("enquetes").select("mensagem_id, multipla, anonima, encerrada_em, encerra_em").in("mensagem_id", msgs),
     supabase.from("enquete_opcoes").select("id, mensagem_id, texto, pos").in("mensagem_id", msgs).order("pos"),
     supabase.rpc("enquete_votos_ler", { msgs }),
   ]);
   const saida: Record<string, DadosEnquete> = {};
-  for (const e of enq.data ?? []) saida[e.mensagem_id as string] = { multipla: !!e.multipla, anonima: !!e.anonima, encerrada: !!e.encerrada_em, total: 0, opcoes: [] };
+  for (const e of enq.data ?? []) saida[e.mensagem_id as string] = { multipla: !!e.multipla, anonima: !!e.anonima, encerrada: !!e.encerrada_em || (!!e.encerra_em && Date.parse(e.encerra_em as string) <= Date.now()), encerraEm: (e.encerra_em as string | null) ?? null, total: 0, opcoes: [] };
   const pessoasPorMsg = new Map<string, Set<string>>();
   const msgDaOpcao = new Map<string, string>();
   for (const o of ops.data ?? []) {
@@ -53,6 +53,12 @@ export async function lerEnquetes(msgs: string[], meuId: string): Promise<Record
     q.total = q.anonima ? q.opcoes.reduce((t, o) => t + o.votos, 0) : (pessoasPorMsg.get(m)?.size ?? 0);
   }
   return saida;
+}
+
+/** Define (ou tira, com null) o prazo para a enquete fechar sozinha. */
+export async function agendarEnquete(msg: string, quando: string | null): Promise<boolean> {
+  const { data } = await banco().rpc("enquete_agendar", { msg, quando });
+  return data === true;
 }
 
 export async function votarEnquete(msg: string, opcao: string, marcar: boolean): Promise<boolean> {
