@@ -8,7 +8,7 @@ import { MenuAcoes } from "@design/componentes/menu-acoes";
 import { Carregando } from "@design/componentes/carregando";
 import { Icone } from "@design/icones/icone";
 import { Avatar } from "../../contatos/avatar";
-import { ehImagem, ehVideo, formatarTamanho, resumoMensagem, TIPOS_DOCUMENTO, TIPOS_MIDIA, validarArquivo } from "../../mensagens/anexos";
+import { ehImagem, ehVideo, formatarTamanho, resumoMensagem, validarArquivo } from "../../mensagens/anexos";
 import { PreviaArquivo, ehPrevisualizavel } from "../../mensagens/previa-arquivo";
 import { DialogoContato, DialogoEncerramento, DialogoEnquete } from "../../mensagens/dialogos-extras";
 import type { PessoaEscolhivel } from "../../mensagens/dialogos-extras";
@@ -167,8 +167,6 @@ export function TelaConversas({
   const historico = useRef<HTMLDivElement>(null);
   const campo = useRef<HTMLTextAreaElement>(null);
   const entradaDocumento = useRef<HTMLInputElement>(null);
-  const entradaMidia = useRef<HTMLInputElement>(null);
-  const entradaCamera = useRef<HTMLInputElement>(null);
   const [arquivo, setArquivo] = useState<File | null>(null);
   const previa = useMemo(() => (arquivo && ehImagem(arquivo.type) ? URL.createObjectURL(arquivo) : null), [arquivo]);
   const abrirEntrada = (ref: React.RefObject<HTMLInputElement | null>) => async () => { ref.current?.click(); return null; };
@@ -579,9 +577,7 @@ export function TelaConversas({
                 </div>
               )}
               <div className={estilos.entrada}>
-                <input ref={entradaDocumento} type="file" hidden accept={TIPOS_DOCUMENTO.join(",")} onChange={(e) => { escolher(e.target.files?.[0]); e.target.value = ""; }} />
-                <input ref={entradaMidia} type="file" hidden accept={TIPOS_MIDIA.join(",")} onChange={(e) => { escolher(e.target.files?.[0]); e.target.value = ""; }} />
-                <input ref={entradaCamera} type="file" hidden accept="image/*" capture="environment" onChange={(e) => { escolher(e.target.files?.[0]); e.target.value = ""; }} />
+                <input ref={entradaDocumento} type="file" hidden accept="application/pdf,.pdf" onChange={(e) => { escolher(e.target.files?.[0]); e.target.value = ""; }} />
                 {!editando && (
                   <MenuAcoes
                     rotulo="Anexar"
@@ -589,9 +585,7 @@ export function TelaConversas({
                     redondo
                     gatilho={<Icone nome="anexar-pdf" width={20} height={20} />}
                     itens={[
-                      { id: "documento", rotulo: "Documento", icone: <Icone nome="documento" width={20} height={20} />, aoEscolher: abrirEntrada(entradaDocumento) },
-                      { id: "midia", rotulo: "Fotos e vídeos", icone: <Icone nome="foto-video" width={20} height={20} />, aoEscolher: abrirEntrada(entradaMidia) },
-                      { id: "camera", rotulo: "Câmera", icone: <Icone nome="camera" width={20} height={20} />, aoEscolher: abrirEntrada(entradaCamera) },
+                      { id: "documento", rotulo: "PDF", icone: <Icone nome="arquivo-pdf" width={20} height={20} />, aoEscolher: abrirEntrada(entradaDocumento) },
                       ...(extras ? [
                         { id: "contato", rotulo: "Contato", icone: <Icone nome="contato" width={20} height={20} />, aoEscolher: async () => { setDialogo("contato"); return null; } },
                         { id: "enquete", rotulo: "Enquete", icone: <Icone nome="enquete" width={20} height={20} />, aoEscolher: async () => { setDialogo("enquete"); return null; } },
