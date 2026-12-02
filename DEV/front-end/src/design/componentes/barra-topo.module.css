@@ -114,3 +114,7 @@ button.opcao:focus-visible { border-radius: var(--raio-sm); }
   .linha + .linha { justify-content: center; }
   .nav { justify-content: center; gap: var(--espaco-6); }
 }
+
+/* Menu Conta: e-mail e opções centralizados, todos com o mesmo tamanho de letra. */
+.email { text-align: center; }
+.opcao, button.opcao { justify-content: center; text-align: center; font-size: var(--fonte-sm); }
