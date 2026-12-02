@@ -1,53 +1,44 @@
 # TeamTalk — logo e handoff
 
-Issue: #139
+Issue: #345
 
 ## Arquivos
-
 - `teamtalk-logo-color.svg`: assinatura horizontal colorida, indicada para superfícies claras.
-- `teamtalk-logo-monocromatico.svg`: assinatura horizontal branca, indicada para a barra superior e outras superfícies escuras.
+- `teamtalk-logo-monocromatico.svg`: assinatura branca de uma cor, indicada para a barra superior `#161D26` e outras superfícies escuras.
 - `teamtalk-simbolo.svg`: símbolo isolado para espaços compactos.
 - `favicon.svg`: versão simplificada do símbolo para favicon.
 
 ## Conceito
-
-O símbolo parte da referência já usada na barra superior: um balão de conversa com a letra “T”. A geometria foi simplificada para manter leitura em tamanhos pequenos e permitir uso como assinatura e ícone. O desenho é original para o TeamTalk e não reproduz marcas de terceiros.
+O símbolo parte da referência já usada na barra superior: um balão de conversa com a letra “T”. A geometria mantém a proporção da marca já presente no projeto; o desenho não reproduz marcas de terceiros.
 
 ## Cores e tipografia
+A versão colorida usa a paleta ativa dos tokens compartilhados em `UI-UX/tokens/`:
+- Laranja primário: `#FF9900` (`--cor-primaria`).
+- Grafite: `#161D26` (`--cor-topo`).
+- Branco: `#F9F9FA` (`--cor-topo-texto`).
 
-Os SVGs usam os tokens existentes em `UI-UX/estilos/tokens.css`:
-
-- Verde primário: `#176b5b` (`--cor-primaria`).
-- Texto principal: `#173a35` (`--cor-texto`).
-- Branco: `#ffffff`, para contraste sobre o verde e fundos escuros.
-
-O wordmark usa uma pilha de fontes de sistema (`ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`), alinhada a `--fonte-familia`. Não há fonte externa nem dependência de arquivo proprietário.
+O wordmark usa a família tipográfica do design system: Amazon Ember, Helvetica Neue, Roboto, Arial, sans-serif. Não há fonte proprietária incorporada.
 
 ## Fundos e contraste
-
-- Fundo claro: usar `teamtalk-logo-color.svg`.
-- Fundo escuro, incluindo a barra superior: usar `teamtalk-logo-monocromatico.svg`.
-- Área compacta: usar `teamtalk-simbolo.svg`; para favicon, usar `favicon.svg`.
-- Não aplicar a versão colorida diretamente sobre fundo escuro: o wordmark escuro perde contraste.
-- Não aplicar a versão branca sobre fundo claro: a assinatura perde legibilidade.
+- Fundo claro: usar `teamtalk-logo-color.svg`; texto grafite sobre fundo claro.
+- Fundo escuro: usar `teamtalk-logo-monocromatico.svg`, em branco.
+- Símbolo colorido: o laranja é contornado em grafite; a letra T também é grafite.
+- Não usar o wordmark grafite sobre fundo escuro nem a versão branca sobre fundo claro.
+- A verificação WCAG AA final deve ocorrer na aplicação renderizada; as cores e os contornos aqui descritos não substituem testes no tamanho e no fundo efetivos.
 
 ## Tamanho mínimo
-
 - Assinatura horizontal: 130 px de largura.
-- Símbolo isolado: 24 × 24 px em interface; abaixo disso, preferir o favicon apenas em contexto de navegador.
+- Símbolo isolado: 24 × 24 px em interface.
 - Favicon: 16 × 16 px mínimo; recomendado 32 × 32 px.
 
 ## Área de proteção
-
-Manter uma margem livre mínima equivalente a 1/4 da altura do símbolo em todos os lados. Não encostar textos, controles, bordas ou outros elementos nessa área.
+Manter margem livre mínima equivalente a 1/4 da altura do símbolo em todos os lados. Não encostar textos, controles, bordas ou outros elementos nessa área.
 
 ## Integridade
-
 - Preservar proporções e viewBox.
-- Não esticar, inclinar, rotacionar, adicionar sombras ou contornos.
-- Não substituir cores por tons locais: a paleta deve acompanhar os tokens compartilhados.
-- Não redesenhar o símbolo nem criar variantes paralelas sem alinhamento entre Gil e Luana.
+- Não esticar, inclinar, rotacionar ou adicionar sombras.
+- Não substituir as cores por tons locais: a paleta deve acompanhar os tokens compartilhados.
+- Não criar variantes paralelas sem alinhamento entre Gil e Luana.
 
 ## Estado da revisão
-
-Entrega inicial para revisão conjunta de UI-UX. Conferir a reprodução em fundos reais do produto, principalmente a barra superior escura, antes da aprovação final.
+Proposta atualizada para os tokens ativos. A revisão do Gil e a integração do Ace ainda são necessárias antes de declarar a identidade aprovada e aplicada no front-end.
