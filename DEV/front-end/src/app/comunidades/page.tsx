@@ -220,7 +220,7 @@ export default function PaginaComunidades() {
     return ok;
   }
 
-  const { pessoas, enquetes, votar, encerrar } = useExtras(meuId, mensagens);
+  const { pessoas, enquetes, votar, encerrar, agendar } = useExtras(meuId, mensagens);
 
   function acrescentar(mensagem: Mensagem) {
     setMensagens((atual) => (atual.some((x) => x.id === mensagem.id) ? atual : [...atual, mensagem]));
@@ -235,15 +235,16 @@ export default function PaginaComunidades() {
       acrescentar(r.mensagem);
       return null;
     },
-    aoCriarEnquete: async (pergunta: string, opcoes: string[], multipla: boolean) => {
+    aoCriarEnquete: async (pergunta: string, opcoes: string[], multipla: boolean, anonima: boolean) => {
       if (!ativa) return "Escolha uma comunidade.";
-      const r = await criarEnqueteAction({ grupoId: ativa.id }, pergunta, opcoes, multipla);
+      const r = await criarEnqueteAction({ grupoId: ativa.id }, pergunta, opcoes, multipla, anonima);
       if (!r.ok) return r.mensagem;
       acrescentar(r.mensagem);
       return null;
     },
     aoVotar: votar,
     aoEncerrar: encerrar,
+    aoAgendar: agendar,
   };
 
   const nomeDe = (id: string) => (id === meuId ? "Você" : autores[id]?.nome ?? membros.find((m) => m.id === id)?.nome ?? "Ex-membro");
@@ -310,15 +311,7 @@ export default function PaginaComunidades() {
         aoApagar={apagar}
         aoBaixar={baixar}
         extras={extras}
-        grupo={{
-          titulo: "Comunidades",
-          vazio: "Você ainda não está em nenhuma comunidade.",
-          subtitulo: ativa ? `${ativa.membros} membro${ativa.membros === 1 ? "" : "s"}${ativa.so_admins ? " · só admins escrevem" : ""}` : "",
-          aoAbrirInfo: () => setInfo(true),
-          bloqueado: !!ativa && !ativa.posso_escrever,
-        }}
-      />
-      {info && ativa && meuId && (
+        janela={info && ativa && meuId ? (
         <InfoGrupo
           grupo={ativa}
           membros={membros}
@@ -328,7 +321,15 @@ export default function PaginaComunidades() {
           aoMudar={() => { void carregarLista(); void carregarMembros(ativa.id); }}
           aoSair={() => { setInfo(false); setAtivaId(null); void carregarLista(); }}
         />
-      )}
+        ) : null}
+        grupo={{
+          titulo: "Comunidades",
+          vazio: "Você ainda não está em nenhuma comunidade.",
+          subtitulo: ativa ? `${ativa.membros} membro${ativa.membros === 1 ? "" : "s"}${ativa.so_admins ? " · só admins escrevem" : ""}` : "",
+          aoAbrirInfo: () => setInfo(true),
+          bloqueado: !!ativa && !ativa.posso_escrever,
+        }}
+      />
     </>
   );
 }

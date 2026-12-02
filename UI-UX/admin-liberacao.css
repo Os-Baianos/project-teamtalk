@@ -1,5 +1,5 @@
 .liberacao-nav { display: flex; flex-wrap: wrap; gap: 8px 20px; padding: 12px 20px; border-bottom: 1px solid var(--cor-borda); background: white; }
-.liberacao-nav a, .liberacao a { display: inline-flex; align-items: center; min-height: 48px; color: var(--cor-primaria); }
+.liberacao-nav a, .liberacao a { display: inline-flex; align-items: center; min-height: 48px; color: var(--cor-link); }
 .liberacao { width: min(100%, 860px); margin: 0 auto; padding: 24px 16px; overflow-wrap: anywhere; }
 .liberacao h1 { margin-top: 16px; }
 .liberacao h2 { font-size: 22px; }

@@ -1,52 +1,37 @@
 @startuml
-title TeamTalk — Diagrama de temporização do envio de mensagem
-caption Marcos temporais lógicos. Não representam segundos nem um SLA.
+title TeamTalk — sequência temporal lógica de mensagem, Realtime e leitura
+caption Marcos lógicos; não representam segundos, latência medida nem SLA.
 
-robust "Estado da mensagem" as MSG
-concise "Aplicativo remetente" as REM
-concise "Servidor TeamTalk" as SRV
-concise "Aplicativo destinatário" as DEST
+actor Remetente
+participant "Workspace mobile" as UI
+participant "Next.js / API" as API
+database "PostgreSQL + RLS" as DB
+participant "Supabase Realtime" as RT
+actor Destinatario
 
-@0
-MSG is "Preparada"
-REM is "Composição concluída"
-SRV is "Ocioso"
-DEST is "Aguardando"
+Remetente -> UI: compõe texto ou seleciona PDF
+UI -> API: POST mensagem / upload PDF
+API -> API: valida sessão, participação e payload
+API -> DB: persiste mensagem e metadados
+DB --> API: confirmação
+API --> UI: resposta de sucesso
+DB -> RT: publica mudança
+RT --> UI: evento da conversa assinada
+UI -> API: revalida histórico/snapshot
+API -> DB: consulta mensagens autorizadas
+DB --> API: histórico autorizado
+API --> UI: atualiza conversa
 
-@10
-MSG is "Enviando"
-REM is "Envia requisição HTTPS"
-SRV is "Recebendo requisição"
-DEST is "Aguardando"
-
-@20
-MSG is "Em validação"
-REM is "Aguardando resposta"
-SRV is "Valida sessão, permissões e conteúdo"
-DEST is "Aguardando"
-
-@30
-MSG is "Enviada"
-REM is "Recebe confirmação"
-SRV is "Mensagem persistida"
-DEST is "Aguardando atualização"
-
-@40
-MSG is "Disponível na conversa"
-REM is "Exibe mensagem enviada"
-SRV is "Disponibiliza atualização em tempo real"
-DEST is "Recebe mensagem"
-
-@50
-MSG is "Visualizada"
-REM is "Recebe status de leitura"
-SRV is "Registra visualização"
-DEST is "Funcionário abre a conversa"
-
-@60
-MSG is "Visualizada"
-REM is "Status atualizado"
-SRV is "Operação concluída"
-DEST is "Mensagem exibida"
+Destinatario -> UI: mensagem visível, página em foco
+note over UI
+  Observador exige visibilidade,
+  foco e pelo menos 300 ms.
+end note
+UI -> API: POST recibo de leitura
+API -> DB: grava message_id, user_id, read_at
+DB --> API: recibo confirmado
+API --> UI: estado de leitura atualizado
+RT --> UI: evento de leitura
+UI --> Remetente: atualiza estado por destinatário
 
 @enduml

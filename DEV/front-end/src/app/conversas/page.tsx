@@ -248,7 +248,7 @@ export default function PaginaConversas() {
     return ok;
   }
 
-  const { pessoas, enquetes, votar, encerrar } = useExtras(meuId, mensagens);
+  const { pessoas, enquetes, votar, encerrar, agendar } = useExtras(meuId, mensagens);
 
   function acrescentar(mensagem: Mensagem) {
     setMensagens((atual) => (atual.some((x) => x.id === mensagem.id) ? atual : [...atual, mensagem]));
@@ -263,15 +263,16 @@ export default function PaginaConversas() {
       acrescentar(r.mensagem);
       return null;
     },
-    aoCriarEnquete: async (pergunta: string, opcoes: string[], multipla: boolean) => {
+    aoCriarEnquete: async (pergunta: string, opcoes: string[], multipla: boolean, anonima: boolean) => {
       if (!ativa) return "Escolha uma conversa.";
-      const r = await criarEnqueteAction({ contatoId: ativa.id }, pergunta, opcoes, multipla);
+      const r = await criarEnqueteAction({ contatoId: ativa.id }, pergunta, opcoes, multipla, anonima);
       if (!r.ok) return r.mensagem;
       acrescentar(r.mensagem);
       return null;
     },
     aoVotar: votar,
     aoEncerrar: encerrar,
+    aoAgendar: agendar,
   };
 
   const baloes: BalaoDado[] = mensagens.map((m) => {

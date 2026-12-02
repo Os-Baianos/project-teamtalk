@@ -1,34 +1,43 @@
 # Diagramas UML do TeamTalk
 
-Esta pasta contém quatro diagramas que representam os principais comportamentos do Aplicativo Web de Comunicação Interna. Eles foram elaborados a partir do documento de requisitos, do contrato de autenticação e da divisão técnica do projeto.
+Esta pasta contém dez diagramas do TeamTalk. Todos foram revisados para refletir a base integrada do MVP após o PR #110, em 20/11/2026. A documentação diferencia implementação presente no repositório de implantação remota e homologação em campo ainda pendentes.
 
 ## Diagramas
 
-1. [Diagrama de caso de uso](01-caso-de-uso.md) — apresenta os atores e as funcionalidades disponíveis para Funcionário e Administrador da TI.
-2. [Diagrama de máquina de estados](02-maquina-de-estados.md) — representa o ciclo de vida de uma mensagem, desde o envio até a visualização, incluindo falha e tentativa de reenvio.
-3. **Diagrama de temporização:** [visualização SVG no GitHub](03-temporizacao.md) e [código-fonte PlantUML](03-temporizacao.puml) — a imagem aparece diretamente no navegador, sem aplicativo externo.
-4. [Diagrama de atividades](04-atividades.md) — detalha o fluxo de envio de mensagem e arquivo PDF, incluindo validações e caminhos de erro.
+### Comportamento
+1. [Caso de uso](01-caso-de-uso.md) — fluxos integrados de funcionário e Admin TI: login, Inbox, conversa, texto, PDF, leitura, contas, grupos e auditoria.
+2. [Máquina de estados](02-maquina-de-estados.md) — estados de conta, primeiro acesso/sessão, envio e leitura por destinatário.
+3. [Temporização](03-temporizacao.md) — sequência de envio, persistência, Realtime e recibo de leitura; inclui fonte PlantUML.
+4. [Atividades](04-atividades.md) — fluxo atual de texto/PDF, autorização, persistência, atualização e leitura.
+
+### Estrutura e arquitetura
+5. [Classes](05-classes.md) — entidades de dados, grupos, conversas, mensagens, leituras, auditoria e preferências.
+6. [Componentes](06-componentes.md) — três pastas reais e serviços integrados do MVP.
+7. [Implantação](07-implantacao.md) — topologia lógica Next.js/Supabase e pontos de homologação.
+8. [Pacotes](08-pacotes.md) — organização física em `base(tempval)/`, `controle-base-main/` e `design-em-react/`.
+9. [Estrutura composta](09-estrutura-composta.md) — partes internas do workspace de Inbox e conversa.
+10. [Perfil UML](10-perfil.md) — estereótipos para mobilidade, autorização, RLS, PDF e estado de evidência.
 
 ## Como visualizar
 
-- Os arquivos .md contêm diagramas Mermaid, renderizados diretamente pelo GitHub.
-- O arquivo 03-temporizacao.md incorpora uma imagem SVG, exibida diretamente na página do GitHub e no navegador, sem precisar de aplicativo externo.
-- O arquivo 03-temporizacao.puml contém o código-fonte editável em PlantUML. A visualização SVG é a opção recomendada para leitura rápida.
+- Os arquivos Markdown usam Mermaid e são renderizados diretamente pelo GitHub.
+- O diagrama de temporização tem uma versão PlantUML editável em [03-temporizacao.puml](03-temporizacao.puml).
+- Cada documento apresenta objetivo, diagrama, explicações, limites e rastreabilidade.
 
-## Critérios de modelagem e limites
+## Convenções de precisão
 
-- Os atores funcionais são **Funcionário** e **Administrador da TI**, conforme o documento de requisitos.
-- O serviço de e-mail aparece como sistema externo apenas no caso de uso de envio de credenciais iniciais.
-- O fluxo principal de mensagens considera texto e PDF, os únicos conteúdos previstos para compartilhamento no MVP.
-- O status **Visualizada** corresponde ao requisito RF10. O estado **Enviada** representa a confirmação de persistência pelo servidor; não foi criado um status de entrega separado, pois o requisito não o define.
-- A temporização usa marcos lógicos para mostrar a ordem dos eventos. O documento RNF08 não estabelece metas quantitativas de tempo; portanto, os marcos não representam segundos nem um SLA.
-- O controle de acesso é validado no servidor. A restrição de dispositivo móvel não substitui autenticação, autorização/RBAC e RLS.
+- **Implementado na base:** código, contratos e testes estão presentes no repositório.
+- **Homologação pendente:** requer evidência em serviço remoto, dispositivos físicos ou ambiente publicado.
+- **Planejado:** consta de documentação/backlog, mas não deve ser tratado como funcionalidade integrada.
+- Os atores são Funcionário e Administrador TI; o provedor de e-mail é sistema externo.
+- Mensagens e anexos são limitados a texto e PDF. Fotos como anexo, áudio, chamadas, push e modo offline não fazem parte do MVP.
+- A Inbox lista conversas existentes autorizadas; não há diretório público nem criação operacional de conversas na UI integrada.
+- Admin TI não possui acesso implícito a conversas privadas; precisa participar.
+- A leitura é registrada por destinatário após exibição efetiva com foco por pelo menos 300 ms.
+- O bloqueio de desktop é restrição de uso, não mecanismo suficiente de segurança.
+- A estimativa de 900 usuários é meta de expansão, não capacidade demonstrada por teste de carga.
+- Integração de código não significa implantação em produção nem aceite de QA em campo.
 
-## Rastreabilidade principal
+## Fontes de referência
 
-| Diagrama | Requisitos e referências |
-|---|---|
-| Caso de uso | RF03–RF15, RN01–RN10, SEG01–SEG07 |
-| Máquina de estados | RF08–RF10, RF14, RNF06, RNF08, SEG03–SEG06 |
-| Temporização | RF08–RF10, RNF08, SEG03–SEG04; arquitetura de tempo real descrita em DIVISAO_TAREFAS.md |
-| Atividades | RF06, RF08–RF14, RN04–RN08, RNF11–RN12, SEG04–SEG06 |
+[README técnico](../../README.md) · [Requisitos](../02-requisitos.md) · [Arquitetura e execução](../05-arquitetura-e-execucao.md) · [Modelo de dados](../06-modelo-de-dados.md) · [Integração do MVP](../integracao-mvp.md) · [Contratos de autenticação](../contratos-auth.md) · [Contratos de administração](../contratos-admin.md) · [Contrato PDF](../contratos-pdf.md)

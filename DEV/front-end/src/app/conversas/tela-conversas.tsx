@@ -9,7 +9,7 @@ import { Carregando } from "@design/componentes/carregando";
 import { Icone } from "@design/icones/icone";
 import { Avatar } from "../../contatos/avatar";
 import { ehImagem, ehVideo, formatarTamanho, resumoMensagem, TIPOS_DOCUMENTO, TIPOS_MIDIA, validarArquivo } from "../../mensagens/anexos";
-import { DialogoContato, DialogoEnquete } from "../../mensagens/dialogos-extras";
+import { DialogoContato, DialogoEncerramento, DialogoEnquete } from "../../mensagens/dialogos-extras";
 import type { PessoaEscolhivel } from "../../mensagens/dialogos-extras";
 import type { DadosEnquete } from "../../mensagens/extras";
 import estilos from "./conversas.module.css";
@@ -52,9 +52,10 @@ export type BalaoDado = {
 export type Extras = {
   carregarContatos: () => Promise<PessoaEscolhivel[]>;
   aoEnviarContato: (pessoaId: string) => Promise<string | null>;
-  aoCriarEnquete: (pergunta: string, opcoes: string[], multipla: boolean) => Promise<string | null>;
+  aoCriarEnquete: (pergunta: string, opcoes: string[], multipla: boolean, anonima: boolean) => Promise<string | null>;
   aoVotar: (msg: string, opcao: string, marcar: boolean) => Promise<boolean>;
   aoEncerrar: (msg: string) => Promise<boolean>;
+  aoAgendar: (msg: string, quando: string | null) => Promise<boolean>;
 };
 
 type Props = {
@@ -82,6 +83,8 @@ type Props = {
   aoApagar: (id: string) => Promise<boolean>;
   aoBaixar: (id: string, visualizar?: boolean) => Promise<boolean>;
   extras?: Extras;
+  /** Janela extra (informações do grupo), desenhada dentro da tela. */
+  janela?: React.ReactNode;
   /** Modo comunidades: título da lista, textos próprios e informações do grupo. */
   grupo?: {
     titulo: string;
@@ -131,9 +134,10 @@ function Tiques({ status }: { status: StatusEnvio | "enviada" | "recebida" | "li
 
 export function TelaConversas({
   carregandoLista, carregandoMensagens, erroLista, aoTentarLista, erroHistorico, aoTentarHistorico, aoReenviar, conversas, novos, ativa, mensagens,
-  aoAbrir, aoVoltar, aoEnviar, aoEditar, aoApagar, aoBaixar, digitando, aoDigitar, grupo, extras,
+  aoAbrir, aoVoltar, aoEnviar, aoEditar, aoApagar, aoBaixar, digitando, aoDigitar, grupo, extras, janela,
 }: Props) {
   const [dialogo, setDialogo] = useState<"contato" | "enquete" | null>(null);
+  const [encerramento, setEncerramento] = useState<BalaoDado | null>(null);
   const [texto, setTexto] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState("");
@@ -438,7 +442,7 @@ export function TelaConversas({
                       <div
                         className={`${estilos.balao} ${it.m.minha ? estilos.minha : ""} ${it.m.apagada ? estilos.apagada : ""} ${it.m.status === "falha" ? estilos.falhou : ""}`}
                         onContextMenu={(e) => { if (it.m.apagada || it.m.status === "enviando" || it.m.status === "falha") return; e.preventDefault(); abrirMenu(it.m.id); }}
-                        onTouchStart={() => { if (it.m.apagada || it.m.status === "enviando" || it.m.status === "falha") return; soltarToque(); toque.current = setTimeout(() => { toque.current = null; abrirMenu(it.m.id); }, 450); }}
+                        onTouchStart={(e) => { if (it.m.apagada || it.m.status === "enviando" || it.m.status === "falha" || (e.target as HTMLElement).closest("[data-sem-menu]")) return; soltarToque(); toque.current = setTimeout(() => { toque.current = null; abrirMenu(it.m.id); }, 450); }}
                         onTouchMove={soltarToque} onTouchEnd={soltarToque} onTouchCancel={soltarToque}
                       >
                         {!it.m.apagada && it.m.status !== "enviando" && it.m.status !== "falha" && (
@@ -452,6 +456,7 @@ export function TelaConversas({
                                 <li><button type="button" role="menuitem" onClick={() => { setMenu(null); setDados(it.m); }}>Dados da mensagem</button></li>
                                 {it.m.texto.trim() && !it.m.contato && <li><button type="button" role="menuitem" onClick={() => copiar(it.m)}>Copiar</button></li>}
                                 {it.m.anexo && !it.m.anexo.expirado && <li><button type="button" role="menuitem" onClick={() => { setMenu(null); void aoBaixar(it.m.id).then((ok) => { if (!ok) setAviso("Não foi possível baixar"); }); }}>Baixar</button></li>}
+                                {it.m.minha && it.m.ehEnquete && it.m.enquete && !it.m.enquete.encerrada && <li><button type="button" role="menuitem" onClick={() => { setMenu(null); setEncerramento(it.m); }}>Encerramento</button></li>}
                                 {it.m.minha && !it.m.contato && !it.m.ehEnquete && <li><button type="button" role="menuitem" onClick={() => comecarEdicao(it.m)}>Editar</button></li>}
                                 {it.m.minha && <li><button type="button" role="menuitem" className={estilos.perigo} onClick={() => apagar(it.m)}>Apagar</button></li>}
                               </ul>
@@ -496,26 +501,29 @@ export function TelaConversas({
                             <strong className={estilos.enquetePergunta}>{it.m.texto}</strong>
                             {it.m.enquete ? (
                               <>
-                                <small>{it.m.enquete.encerrada ? "Enquete encerrada" : it.m.enquete.multipla ? "Selecione uma ou mais opções" : "Selecione uma opção"}</small>
+                                <small>{it.m.enquete.encerrada ? "Enquete encerrada" : it.m.enquete.encerraEm ? `Encerra em ${new Date(it.m.enquete.encerraEm).toLocaleString("pt-BR", { timeZone: FUSO, dateStyle: "short", timeStyle: "short" })}` : it.m.enquete.multipla ? "Selecione uma ou mais opções" : "Selecione uma opção"}</small>
                                 {it.m.enquete.opcoes.map((o) => (
-                                  <button key={o.id} type="button" className={estilos.opcaoEnquete} data-marcada={o.meuVoto} disabled={it.m.enquete!.encerrada || it.m.status === "enviando"}
+                                  <button key={o.id} type="button" data-sem-menu className={estilos.opcaoEnquete} data-marcada={o.meuVoto} disabled={it.m.enquete!.encerrada || it.m.status === "enviando"}
                                     onClick={() => void extras?.aoVotar(it.m.id, o.id, !o.meuVoto).then((ok) => { if (!ok) setAviso("Não foi possível votar"); })}>
                                     <span className={estilos.marcaEnquete} aria-hidden="true">{o.meuVoto && <Icone nome="enviada" width={12} height={12} />}</span>
                                     <span className={estilos.textoOpcao}>{o.texto}</span>
+                                    {o.votantes.length > 0 && (
+                                      <span className={estilos.votantes} aria-label={`${o.votantes.length} pessoa${o.votantes.length === 1 ? "" : "s"} votaram`}>
+                                        {o.votantes.slice(0, 3).map((v) => <span key={v.id} title={v.nome}><Avatar nome={v.nome} fotoUrl={v.fotoUrl} /></span>)}
+                                      </span>
+                                    )}
                                     <b>{o.votos}</b>
                                     <i style={{ width: `${it.m.enquete!.total ? Math.round((o.votos / it.m.enquete!.total) * 100) : 0}%` }} />
                                   </button>
                                 ))}
-                                <small>{it.m.enquete.total} voto{it.m.enquete.total === 1 ? "" : "s"}</small>
-                                {it.m.minha && !it.m.enquete.encerrada && (
-                                  <button type="button" className={estilos.encerrarEnquete} onClick={() => { if (window.confirm("Encerrar a enquete? Ninguém poderá votar depois.")) void extras?.aoEncerrar(it.m.id).then((ok) => { if (!ok) setAviso("Não foi possível encerrar"); }); }}>Encerrar enquete</button>
-                                )}
-                              </>
+                                <small>{it.m.enquete.total} voto{it.m.enquete.total === 1 ? "" : "s"}{it.m.enquete.anonima ? " · enquete anônima" : ""}</small>
+                                {it.m.enquete.total > 0 && !it.m.enquete.anonima && <button type="button" data-sem-menu className={estilos.encerrarEnquete} onClick={() => setDados(it.m)}>Ver votos</button>}
+                                                              </>
                             ) : <small>Carregando enquete…</small>}
                           </div>
                         )}
                         <p>
-                          {it.m.apagada ? (it.m.minha ? "Você apagou esta mensagem" : "Esta mensagem foi apagada") : it.m.contato ? null : it.m.texto}
+                          {it.m.apagada ? (it.m.minha ? "Você apagou esta mensagem" : "Esta mensagem foi apagada") : it.m.contato || it.m.ehEnquete ? null : it.m.texto}
                           {/* Hora e tiques entram na última linha do texto quando cabem (como no WhatsApp). */}
                           <span className={estilos.rodape}>
                             {it.m.editadaEm && !it.m.apagada && <em>Editada</em>}
@@ -598,6 +606,8 @@ export function TelaConversas({
         )}
       </section>
 
+      {janela}
+      {encerramento && extras && <DialogoEncerramento encerraEm={encerramento.enquete?.encerraEm ?? null} aoAgendar={(q) => extras.aoAgendar(encerramento.id, q)} aoEncerrar={() => extras.aoEncerrar(encerramento.id)} aoFechar={() => setEncerramento(null)} />}
       {dialogo === "contato" && extras && <DialogoContato carregar={extras.carregarContatos} aoEscolher={extras.aoEnviarContato} aoFechar={() => setDialogo(null)} />}
       {dialogo === "enquete" && extras && <DialogoEnquete aoCriar={extras.aoCriarEnquete} aoFechar={() => setDialogo(null)} />}
       {dados && (
@@ -621,6 +631,19 @@ export function TelaConversas({
               )}
               {dados.editadaEm && (<><dt>Editada</dt><dd>{completo(dados.editadaEm)}</dd></>)}
             </dl>
+            {dados.enquete && (
+              <div className={estilos.votosDetalhe}>
+                <h3>Votos{dados.enquete.anonima ? " (anônima)" : ""}</h3>
+                {dados.enquete.opcoes.map((o) => (
+                  <section key={o.id}>
+                    <strong>{o.texto} <span>{o.votos}</span></strong>
+                    {o.votantes.length > 0 ? (
+                      <ul>{o.votantes.map((v) => <li key={v.id}><Avatar nome={v.nome} fotoUrl={v.fotoUrl} />{v.nome}</li>)}</ul>
+                    ) : <em>{dados.enquete!.anonima ? "Voto anônimo" : "Sem votos"}</em>}
+                  </section>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       )}

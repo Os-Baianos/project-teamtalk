@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { criarClienteNavegador } from "../supabase/navegador";
 import type { Mensagem } from "./acoes";
-import { lerEnquetes, lerPessoas, votarEnquete } from "./extras";
+import { agendarEnquete, lerEnquetes, lerPessoas, votarEnquete } from "./extras";
 import type { DadosEnquete, PessoaCartao } from "./extras";
 import { encerrarEnqueteAction } from "./extras-acoes";
 
@@ -18,9 +18,15 @@ export function useExtras(meuId: string | null, mensagens: Mensagem[]) {
   const ids = useRef(idsEnquete);
   ids.current = idsEnquete;
 
+  // Só vale a leitura mais recente, e nunca enquanto um voto meu está a caminho (senão ela desfaz a escolha na tela).
+  const sequencia = useRef(0);
+  const emVoo = useRef(0);
+  const fila = useRef<Promise<unknown>>(Promise.resolve());
   const recarregar = useCallback(async () => {
     if (!meuId || !ids.current) return;
+    const minha = ++sequencia.current;
     const novas = await lerEnquetes(ids.current.split(","), meuId);
+    if (minha !== sequencia.current || emVoo.current > 0) return;
     setEnquetes((a) => ({ ...a, ...novas }));
   }, [meuId]);
 
@@ -31,12 +37,20 @@ export function useExtras(meuId: string | null, mensagens: Mensagem[]) {
     void lerPessoas(faltam).then((novas) => setPessoas((a) => ({ ...a, ...novas })));
   }, [idsPessoa, pessoas]);
 
+  // Enquete com prazo: quando chega a hora, a tela passa a mostrar "encerrada" sem precisar recarregar.
+  useEffect(() => {
+    const prazos = Object.values(enquetes).filter((e) => !e.encerrada && e.encerraEm).map((e) => Date.parse(e.encerraEm as string));
+    if (prazos.length === 0) return;
+    const espera = Math.min(...prazos) - Date.now() + 500;
+    const t = setTimeout(() => void recarregar(), Math.min(Math.max(espera, 500), 2 ** 31 - 1));
+    return () => clearTimeout(t);
+  }, [enquetes, recarregar]);
+
   // Voto novo, enquete criada ou encerrada: atualiza na hora.
   useEffect(() => {
     if (!meuId) return;
     const supabase = criarClienteNavegador();
     const canal = supabase.channel(`enquetes-${meuId}-${++contador}`)
-      .on("postgres_changes", { schema: "public", table: "enquete_votos", event: "*" }, () => void recarregar())
       .on("postgres_changes", { schema: "public", table: "enquetes", event: "*" }, () => void recarregar())
       .subscribe();
     return () => { supabase.removeChannel(canal); };
@@ -56,7 +70,10 @@ export function useExtras(meuId: string | null, mensagens: Mensagem[]) {
       });
       return { ...a, [msg]: { ...e, opcoes } };
     });
-    const ok = await votarEnquete(msg, opcao, marcar);
+    emVoo.current++;
+    // Um voto de cada vez, na ordem dos cliques.
+    const ok = await (fila.current = fila.current.then(() => votarEnquete(msg, opcao, marcar)).catch(() => false)) as boolean;
+    emVoo.current--;
     await recarregar();
     return ok;
   }
@@ -67,5 +84,11 @@ export function useExtras(meuId: string | null, mensagens: Mensagem[]) {
     return ok;
   }
 
-  return { pessoas, enquetes, votar, encerrar };
+  async function agendar(msg: string, quando: string | null) {
+    const ok = await agendarEnquete(msg, quando);
+    if (ok) await recarregar();
+    return ok;
+  }
+
+  return { pessoas, enquetes, votar, encerrar, agendar };
 }
