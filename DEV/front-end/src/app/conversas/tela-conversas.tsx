@@ -8,7 +8,8 @@ import { MenuAcoes } from "@design/componentes/menu-acoes";
 import { Carregando } from "@design/componentes/carregando";
 import { Icone } from "@design/icones/icone";
 import { Avatar } from "../../contatos/avatar";
-import { ehImagem, ehVideo, formatarTamanho, resumoMensagem, TIPOS_DOCUMENTO, TIPOS_MIDIA, validarArquivo } from "../../mensagens/anexos";
+import { ehImagem, ehVideo, formatarTamanho, resumoMensagem, validarArquivo } from "../../mensagens/anexos";
+import { PreviaArquivo, ehPrevisualizavel } from "../../mensagens/previa-arquivo";
 import { DialogoContato, DialogoEncerramento, DialogoEnquete } from "../../mensagens/dialogos-extras";
 import type { PessoaEscolhivel } from "../../mensagens/dialogos-extras";
 import type { DadosEnquete } from "../../mensagens/extras";
@@ -82,6 +83,8 @@ type Props = {
   aoEditar: (id: string, texto: string) => Promise<boolean>;
   aoApagar: (id: string) => Promise<boolean>;
   aoBaixar: (id: string, visualizar?: boolean) => Promise<boolean>;
+  /** Endereço temporário para abrir o arquivo sem baixar (pré-visualização). */
+  aoUrlArquivo: (id: string) => Promise<string | null>;
   extras?: Extras;
   /** Janela extra (informações do grupo), desenhada dentro da tela. */
   janela?: React.ReactNode;
@@ -134,10 +137,11 @@ function Tiques({ status }: { status: StatusEnvio | "enviada" | "recebida" | "li
 
 export function TelaConversas({
   carregandoLista, carregandoMensagens, erroLista, aoTentarLista, erroHistorico, aoTentarHistorico, aoReenviar, conversas, novos, ativa, mensagens,
-  aoAbrir, aoVoltar, aoEnviar, aoEditar, aoApagar, aoBaixar, digitando, aoDigitar, grupo, extras, janela,
+  aoAbrir, aoVoltar, aoEnviar, aoEditar, aoApagar, aoBaixar, aoUrlArquivo, digitando, aoDigitar, grupo, extras, janela,
 }: Props) {
   const [dialogo, setDialogo] = useState<"contato" | "enquete" | null>(null);
   const [encerramento, setEncerramento] = useState<BalaoDado | null>(null);
+  const [visualizando, setVisualizando] = useState<BalaoDado | null>(null);
   const [texto, setTexto] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState("");
@@ -163,8 +167,6 @@ export function TelaConversas({
   const historico = useRef<HTMLDivElement>(null);
   const campo = useRef<HTMLTextAreaElement>(null);
   const entradaDocumento = useRef<HTMLInputElement>(null);
-  const entradaMidia = useRef<HTMLInputElement>(null);
-  const entradaCamera = useRef<HTMLInputElement>(null);
   const [arquivo, setArquivo] = useState<File | null>(null);
   const previa = useMemo(() => (arquivo && ehImagem(arquivo.type) ? URL.createObjectURL(arquivo) : null), [arquivo]);
   const abrirEntrada = (ref: React.RefObject<HTMLInputElement | null>) => async () => { ref.current?.click(); return null; };
@@ -455,6 +457,7 @@ export function TelaConversas({
                                 <li><button type="button" role="menuitem" onClick={() => comecarResposta(it.m)}>Responder</button></li>
                                 <li><button type="button" role="menuitem" onClick={() => { setMenu(null); setDados(it.m); }}>Dados da mensagem</button></li>
                                 {it.m.texto.trim() && !it.m.contato && <li><button type="button" role="menuitem" onClick={() => copiar(it.m)}>Copiar</button></li>}
+                                {it.m.anexo && !it.m.anexo.expirado && ehPrevisualizavel(it.m.anexo.tipo, it.m.anexo.nome) && <li><button type="button" role="menuitem" onClick={() => { setMenu(null); setVisualizando(it.m); }}>Visualizar</button></li>}
                                 {it.m.anexo && !it.m.anexo.expirado && <li><button type="button" role="menuitem" onClick={() => { setMenu(null); void aoBaixar(it.m.id).then((ok) => { if (!ok) setAviso("Não foi possível baixar"); }); }}>Baixar</button></li>}
                                 {it.m.minha && it.m.ehEnquete && it.m.enquete && !it.m.enquete.encerrada && <li><button type="button" role="menuitem" onClick={() => { setMenu(null); setEncerramento(it.m); }}>Encerramento</button></li>}
                                 {it.m.minha && !it.m.contato && !it.m.ehEnquete && <li><button type="button" role="menuitem" onClick={() => comecarEdicao(it.m)}>Editar</button></li>}
@@ -484,7 +487,7 @@ export function TelaConversas({
                             {it.m.anexo.url ? <video src={it.m.anexo.url} controls playsInline preload="metadata" aria-label={it.m.anexo.nome} /> : <span className={estilos.anexoCarregando} />}
                           </div>
                         ) : (
-                          <button type="button" className={estilos.anexoArquivo} onClick={() => void aoBaixar(it.m.id).then((ok) => { if (!ok) setAviso("Não foi possível baixar"); })} aria-label={`Baixar ${it.m.anexo.nome}`} title="Baixar" disabled={it.m.status === "enviando"}>
+                          <button type="button" className={estilos.anexoArquivo} onClick={() => { if (ehPrevisualizavel(it.m.anexo!.tipo, it.m.anexo!.nome)) setVisualizando(it.m); else void aoBaixar(it.m.id).then((ok) => { if (!ok) setAviso("Não foi possível baixar"); }); }} aria-label={ehPrevisualizavel(it.m.anexo.tipo, it.m.anexo.nome) ? `Visualizar ${it.m.anexo.nome}` : `Baixar ${it.m.anexo.nome}`} title={ehPrevisualizavel(it.m.anexo.tipo, it.m.anexo.nome) ? "Visualizar" : "Baixar"} disabled={it.m.status === "enviando"}>
                             <Icone nome="documento" width={28} height={28} />
                             <span><strong>{it.m.anexo.nome}</strong><em>{formatarTamanho(it.m.anexo.tamanho)}</em></span>
                           </button>
@@ -574,9 +577,7 @@ export function TelaConversas({
                 </div>
               )}
               <div className={estilos.entrada}>
-                <input ref={entradaDocumento} type="file" hidden accept={TIPOS_DOCUMENTO.join(",")} onChange={(e) => { escolher(e.target.files?.[0]); e.target.value = ""; }} />
-                <input ref={entradaMidia} type="file" hidden accept={TIPOS_MIDIA.join(",")} onChange={(e) => { escolher(e.target.files?.[0]); e.target.value = ""; }} />
-                <input ref={entradaCamera} type="file" hidden accept="image/*" capture="environment" onChange={(e) => { escolher(e.target.files?.[0]); e.target.value = ""; }} />
+                <input ref={entradaDocumento} type="file" hidden accept="application/pdf,.pdf" onChange={(e) => { escolher(e.target.files?.[0]); e.target.value = ""; }} />
                 {!editando && (
                   <MenuAcoes
                     rotulo="Anexar"
@@ -584,9 +585,7 @@ export function TelaConversas({
                     redondo
                     gatilho={<Icone nome="anexar-pdf" width={20} height={20} />}
                     itens={[
-                      { id: "documento", rotulo: "Documento", icone: <Icone nome="documento" width={20} height={20} />, aoEscolher: abrirEntrada(entradaDocumento) },
-                      { id: "midia", rotulo: "Fotos e vídeos", icone: <Icone nome="foto-video" width={20} height={20} />, aoEscolher: abrirEntrada(entradaMidia) },
-                      { id: "camera", rotulo: "Câmera", icone: <Icone nome="camera" width={20} height={20} />, aoEscolher: abrirEntrada(entradaCamera) },
+                      { id: "documento", rotulo: "PDF", icone: <Icone nome="arquivo-pdf" width={20} height={20} />, aoEscolher: abrirEntrada(entradaDocumento) },
                       ...(extras ? [
                         { id: "contato", rotulo: "Contato", icone: <Icone nome="contato" width={20} height={20} />, aoEscolher: async () => { setDialogo("contato"); return null; } },
                         { id: "enquete", rotulo: "Enquete", icone: <Icone nome="enquete" width={20} height={20} />, aoEscolher: async () => { setDialogo("enquete"); return null; } },
@@ -607,6 +606,7 @@ export function TelaConversas({
       </section>
 
       {janela}
+      {visualizando?.anexo && <PreviaArquivo nome={visualizando.anexo.nome} tipo={visualizando.anexo.tipo} tamanho={visualizando.anexo.tamanho} carregarUrl={() => aoUrlArquivo(visualizando.id)} aoBaixar={() => aoBaixar(visualizando.id)} aoFechar={() => setVisualizando(null)} />}
       {encerramento && extras && <DialogoEncerramento encerraEm={encerramento.enquete?.encerraEm ?? null} aoAgendar={(q) => extras.aoAgendar(encerramento.id, q)} aoEncerrar={() => extras.aoEncerrar(encerramento.id)} aoFechar={() => setEncerramento(null)} />}
       {dialogo === "contato" && extras && <DialogoContato carregar={extras.carregarContatos} aoEscolher={extras.aoEnviarContato} aoFechar={() => setDialogo(null)} />}
       {dialogo === "enquete" && extras && <DialogoEnquete aoCriar={extras.aoCriarEnquete} aoFechar={() => setDialogo(null)} />}
