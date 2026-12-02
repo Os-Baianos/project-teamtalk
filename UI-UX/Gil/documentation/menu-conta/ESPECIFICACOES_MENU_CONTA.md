@@ -2,7 +2,7 @@
 
 **Issue:** #134  
 **Responsável UI/UX:** Gil  
-**Versão documental:** 1.7  
+**Versão documental:** 1.8  
 **Data:** 02/12/2026  
 **Branch de implementação:** `fix/134-menu-conta`
 
@@ -102,3 +102,7 @@ PRs #248 e #249 integrados à main. Auditoria confirmou identidade dos três arq
 ## Registro de integração — v1.7 (02/12/2026)
 
 Merge local da main na branch publicado no commit `de7b4fe97b6c99e4e82a54be788f2a25d8763daf`. Comparação confirmou zero commits atrás da main e identidade dos três arquivos de tokens (54 globais). CSS preservou decisões aprovadas e incorporou centralização das abas até 640 px. PR #250 aberto, Ready for review por autorização do responsável, sem merge na main. Validações V01–V09 permanecem pendentes de evidência específica. Inspeção estática: avaliar com DEV erros de logout; validar seta em movimento reduzido, precedência display:block nos links e anúncio do contador Contatos. Não são mudanças de implementação aprovadas.
+
+## Consolidação de acessibilidade — v1.8 (02/12/2026)
+
+Aceite visual e funcional da versão pós-integração confirmado pelo responsável UI/UX em conversa, sem evidência independente de execução pelo assistente. T02: seta muda de orientação sem transição em movimento reduzido (6f65afe). T04: rótulo do contador Contatos acrescentado (e65035c); anúncio real pendente. T03: aceite visual geral, sem alteração de alinhamento CSS. T01: encaminhado à DEV no comentário 7351744863 do PR #250; V08 pendente. Contrastes calculados sobre #161D26: texto #F9F9FA 16,12:1; e-mail #C6C6CD 9,99:1; hover/contador #FF9900 7,92:1; aberto #44B9FF 7,78:1; foco #006CE0 3,41:1. Medições estáticas, não renderizadas. Três arquivos de tokens idênticos à main; 54 globais preservados. V01–V09 mantêm necessidade de evidências específicas; não declarar homologação WCAG AA. PR pronto para revisão, sem autorização de merge automático.
