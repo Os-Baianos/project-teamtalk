@@ -13,6 +13,7 @@ import { SeletorPessoas } from "./seletor-pessoas";
 import type { PessoaEscolha } from "./seletor-pessoas";
 import type { GrupoResumo, MembroGrupo } from "./tipos";
 import estilos from "./grupos.module.css";
+import conv from "../app/conversas/conversas.module.css";
 
 type Props = {
   grupo: GrupoResumo;
@@ -96,13 +97,13 @@ export function InfoGrupo({ grupo, membros, meuId, souAdmin, aoFechar, aoMudar, 
   }
 
   return (
-    <div className={estilos.fundo} onMouseDown={aoFechar}>
-      <div className={estilos.painel} role="dialog" aria-modal="true" aria-label="Informações do grupo" onMouseDown={(e) => e.stopPropagation()}>
-        <header className={estilos.painelTopo}>
+    <div className={conv.fundoDialogo} onMouseDown={aoFechar}>
+      <div className={`${conv.dialogo} ${conv.dialogoGrande}`} role="dialog" aria-modal="true" aria-label="Informações do grupo" onMouseDown={(e) => e.stopPropagation()}>
+        <header className={conv.dialogoTopo}>
           <h2>Informações do grupo</h2>
           <span style={{ display: "flex", alignItems: "center", gap: "var(--espaco-2)" }}>
             <MenuAcoes itens={itensGrupo} rotulo="Ações do grupo" />
-            <Botao variante="discreta" onClick={aoFechar} aria-label="Fechar"><Icone nome="fechar" width={18} height={18} /></Botao>
+            <button type="button" className={conv.icone} onClick={aoFechar} aria-label="Fechar"><Icone nome="fechar" width={18} height={18} /></button>
           </span>
         </header>
 

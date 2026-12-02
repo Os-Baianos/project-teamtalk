@@ -15,13 +15,13 @@
 .listaFechada .lista { visibility: hidden; }
 
 /* Os botões e campos globais do site são grandes e laranja: aqui voltam ao neutro. */
-.raiz button:not(:where(.avisos *)) {
+.raiz button:not(:where(.avisos *, [data-variante])) {
   width: auto; min-height: 0; margin: 0; padding: 0;
   border: 0; border-radius: 0; background: none; color: inherit;
   font: inherit; font-weight: inherit; text-align: left; cursor: pointer;
 }
-.raiz button:not(:where(.avisos *)):hover { background: none; }
-.raiz button:not(:where(.avisos *)):not(:disabled):hover, .raiz button:not(:where(.avisos *)):not(:disabled):active { transform: none; box-shadow: none; }
+.raiz button:not(:where(.avisos *, [data-variante])):hover { background: none; }
+.raiz button:not(:where(.avisos *, [data-variante])):not(:disabled):hover, .raiz button:not(:where(.avisos *, [data-variante])):not(:disabled):active { transform: none; box-shadow: none; }
 
 /* ---------- Lista ---------- */
 .lista { display: flex; flex-direction: column; min-width: 0; min-height: 0; border-right: var(--borda-fina) solid var(--cor-borda); background: var(--cor-superficie); }
@@ -156,7 +156,7 @@
 /* ---------- Dados da mensagem ---------- */
 .fundoDialogo { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; padding: var(--espaco-4); background: rgb(15 20 26 / 45%); }
 .dialogo { width: min(24rem, 100%); padding: var(--espaco-4); background: var(--cor-superficie); border-radius: var(--raio-md); box-shadow: 0 8px 28px rgb(0 0 0 / 30%); }
-.dialogo header { display: flex; align-items: center; justify-content: space-between; }
+.dialogo header, .dialogoTopo { display: flex; align-items: center; justify-content: space-between; }
 .dialogo h2 { margin: 0; font-size: var(--fonte-base); }
 .previaDialogo { margin: var(--espaco-3) 0; padding: var(--espaco-2) var(--espaco-3); background: #fff0d4; border-radius: var(--raio-sm); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 7rem; overflow: auto; }
 .dialogo dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: var(--espaco-2) var(--espaco-3); font-size: var(--fonte-sm); }
@@ -222,3 +222,13 @@
 .marcaEnquete { flex: none; display: grid; place-items: center; width: 1.1rem; height: 1.1rem; border: 1.5px solid var(--cor-borda-controle); border-radius: var(--raio-pill); color: var(--cor-sobre-primaria); }
 .opcaoEnquete[data-marcada="true"] .marcaEnquete { border-color: var(--cor-primaria); background: var(--cor-primaria); }
 .raiz .encerrarEnquete { justify-self: start; padding: 0; border: 0; background: transparent; color: var(--cor-primaria); font: inherit; font-size: var(--fonte-sm); cursor: pointer; }
+
+/* Janelas com formulário (enquete, contato, informações do grupo) */
+.dialogoGrande { display: grid; gap: var(--espaco-3); width: min(28rem, 100%); max-height: 100%; overflow-y: auto; }
+.linhaOpcao { display: flex; align-items: flex-end; gap: var(--espaco-2); }
+.linhaOpcao > :first-child { flex: 1; min-width: 0; }
+.raiz .linhaContato { display: flex; align-items: center; gap: var(--espaco-3); width: 100%; padding: var(--espaco-2) var(--espaco-3); }
+.raiz .linhaContato:hover:not(:disabled) { background: var(--cor-fundo); }
+.linhaContato > span:last-child { display: grid; min-width: 0; }
+.linhaContato strong { font-size: var(--fonte-base); }
+.linhaContato > span:last-child > span { font-size: var(--fonte-xs); color: var(--cor-secundaria); }

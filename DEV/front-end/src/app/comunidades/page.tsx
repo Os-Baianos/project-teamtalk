@@ -310,15 +310,7 @@ export default function PaginaComunidades() {
         aoApagar={apagar}
         aoBaixar={baixar}
         extras={extras}
-        grupo={{
-          titulo: "Comunidades",
-          vazio: "Você ainda não está em nenhuma comunidade.",
-          subtitulo: ativa ? `${ativa.membros} membro${ativa.membros === 1 ? "" : "s"}${ativa.so_admins ? " · só admins escrevem" : ""}` : "",
-          aoAbrirInfo: () => setInfo(true),
-          bloqueado: !!ativa && !ativa.posso_escrever,
-        }}
-      />
-      {info && ativa && meuId && (
+        janela={info && ativa && meuId ? (
         <InfoGrupo
           grupo={ativa}
           membros={membros}
@@ -328,7 +320,15 @@ export default function PaginaComunidades() {
           aoMudar={() => { void carregarLista(); void carregarMembros(ativa.id); }}
           aoSair={() => { setInfo(false); setAtivaId(null); void carregarLista(); }}
         />
-      )}
+        ) : null}
+        grupo={{
+          titulo: "Comunidades",
+          vazio: "Você ainda não está em nenhuma comunidade.",
+          subtitulo: ativa ? `${ativa.membros} membro${ativa.membros === 1 ? "" : "s"}${ativa.so_admins ? " · só admins escrevem" : ""}` : "",
+          aoAbrirInfo: () => setInfo(true),
+          bloqueado: !!ativa && !ativa.posso_escrever,
+        }}
+      />
     </>
   );
 }
