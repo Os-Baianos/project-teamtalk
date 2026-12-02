@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { Botao, Campo } from "@design/componentes";
+import { Botao, Campo, MenuAcoes } from "@design/componentes";
+import type { ItemMenuAcoes } from "@design/componentes";
 import { Icone } from "@design/icones/icone";
 import { Avatar } from "../contatos/avatar";
 import { listarUsuariosAction } from "../dev/acoes";
@@ -54,6 +55,26 @@ export function InfoGrupo({ grupo, membros, meuId, souAdmin, aoFechar, aoMudar, 
     return true;
   }
 
+  /** Para os itens do menu: devolve o texto de erro (ou null) e atualiza o grupo. */
+  async function pelaMenu(fazer: () => Promise<{ ok: boolean; mensagem?: string }>, depois?: () => void): Promise<string | null> {
+    const r = await fazer();
+    if (!r.ok) return r.mensagem ?? "Não foi possível concluir.";
+    (depois ?? aoMudar)();
+    return null;
+  }
+
+  const itensGrupo: ItemMenuAcoes[] = [
+    ...(souAdmin ? [
+      { id: "nome", rotulo: "Editar nome", aoEscolher: async () => { setEditandoNome(true); return null; } },
+      { id: "foto", rotulo: "Trocar foto", aoEscolher: async () => { arquivo.current?.click(); return null; } },
+      ...(grupo.foto_url ? [{ id: "tirar-foto", rotulo: "Remover foto", aoEscolher: async () => { const f = await definirFotoGrupo(grupo.id, null, meuId); if (!f) aoMudar(); return f; } }] : []),
+      { id: "regra", rotulo: grupo.so_admins ? "Permitir que todos enviem mensagens" : "Permitir só admins enviarem mensagens", aoEscolher: () => pelaMenu(() => configurarGrupoAction(grupo.id, grupo.nome, !grupo.so_admins)) },
+      { id: "adicionar", rotulo: "Adicionar membros", aoEscolher: async () => { await abrirAdicionar(); return null; } },
+    ] : []),
+    { id: "sair", rotulo: "Sair do grupo", perigo: true, confirmacao: "Sair deste grupo? Você perde o acesso às mensagens.", aoEscolher: () => pelaMenu(() => sairDoGrupoAction(grupo.id), aoSair) },
+    ...(souAdmin ? [{ id: "excluir", rotulo: "Excluir grupo", perigo: true, confirmacao: "Excluir o grupo e todas as mensagens? Não dá para desfazer.", aoEscolher: () => pelaMenu(() => excluirGrupoAction(grupo.id), aoSair) }] : []),
+  ];
+
   async function salvarNome(e: FormEvent) {
     e.preventDefault();
     if (nome.trim() === grupo.nome) { setEditandoNome(false); return; }
@@ -74,19 +95,15 @@ export function InfoGrupo({ grupo, membros, meuId, souAdmin, aoFechar, aoMudar, 
     if (falha) setErro(falha); else aoMudar();
   }
 
-  async function tirarFoto() {
-    setOcupado(true); setErro("");
-    const falha = await definirFotoGrupo(grupo.id, null, meuId);
-    setOcupado(false);
-    if (falha) setErro(falha); else aoMudar();
-  }
-
   return (
     <div className={estilos.fundo} onMouseDown={aoFechar}>
       <div className={estilos.painel} role="dialog" aria-modal="true" aria-label="Informações do grupo" onMouseDown={(e) => e.stopPropagation()}>
         <header className={estilos.painelTopo}>
           <h2>Informações do grupo</h2>
-          <Botao variante="discreta" onClick={aoFechar} aria-label="Fechar"><Icone nome="fechar" width={18} height={18} /></Botao>
+          <span style={{ display: "flex", alignItems: "center", gap: "var(--espaco-2)" }}>
+            <MenuAcoes itens={itensGrupo} rotulo="Ações do grupo" />
+            <Botao variante="discreta" onClick={aoFechar} aria-label="Fechar"><Icone nome="fechar" width={18} height={18} /></Botao>
+          </span>
         </header>
 
         <section className={estilos.identidade}>
@@ -105,24 +122,10 @@ export function InfoGrupo({ grupo, membros, meuId, souAdmin, aoFechar, aoMudar, 
               <span>{membros.length} membro{membros.length === 1 ? "" : "s"}</span>
             </>
           )}
-          {souAdmin && !editandoNome && (
-            <div className={estilos.acoes}>
-              <input ref={arquivo} type="file" hidden accept="image/jpeg,image/png,image/webp" onChange={(e) => { void trocarFoto(e.target.files?.[0]); e.target.value = ""; }} />
-              <Botao variante="secundaria" onClick={() => setEditandoNome(true)} disabled={ocupado}>Editar nome</Botao>
-              <Botao variante="secundaria" onClick={() => arquivo.current?.click()} disabled={ocupado}>Trocar foto</Botao>
-              {grupo.foto_url && <Botao variante="secundaria" onClick={tirarFoto} disabled={ocupado}>Remover foto</Botao>}
-            </div>
-          )}
+          <input ref={arquivo} type="file" hidden accept="image/jpeg,image/png,image/webp" onChange={(e) => { void trocarFoto(e.target.files?.[0]); e.target.value = ""; }} />
         </section>
 
-        {souAdmin ? (
-          <label className={estilos.interruptor}>
-            <input type="checkbox" checked={grupo.so_admins} disabled={ocupado} onChange={(e) => void executar(() => configurarGrupoAction(grupo.id, grupo.nome, e.target.checked))} />
-            <span>Somente admins podem enviar mensagens</span>
-          </label>
-        ) : (
-          <p className={estilos.contagem}>{grupo.so_admins ? "Somente admins podem enviar mensagens." : "Todos os membros podem enviar mensagens."}</p>
-        )}
+        <p className={estilos.contagem}>{grupo.so_admins ? "Somente admins podem enviar mensagens." : "Todos os membros podem enviar mensagens."}</p>
 
         <section className={estilos.secao}>
           <h3>Membros</h3>
@@ -137,7 +140,6 @@ export function InfoGrupo({ grupo, membros, meuId, souAdmin, aoFechar, aoMudar, 
             </>
           ) : (
             <>
-              {souAdmin && <Botao variante="secundaria" onClick={abrirAdicionar} disabled={ocupado}>Adicionar membros</Botao>}
               <ul className={estilos.membros}>
                 {membros.map((m) => (
                   <li key={m.id} className={estilos.membro}>
@@ -147,7 +149,7 @@ export function InfoGrupo({ grupo, membros, meuId, souAdmin, aoFechar, aoMudar, 
                       <span>@{m.arroba}</span>
                     </span>
                     {souAdmin && m.id !== meuId && (
-                      <Botao variante="discreta" disabled={ocupado} onClick={() => { if (window.confirm(`Remover ${m.nome} do grupo?`)) void executar(() => removerMembroAction(grupo.id, m.id)); }}>Remover</Botao>
+                      <MenuAcoes rotulo={`Mais ações de ${m.nome}`} itens={[{ id: "remover", rotulo: "Remover do grupo", perigo: true, confirmacao: `Remover ${m.nome} do grupo?`, aoEscolher: () => pelaMenu(() => removerMembroAction(grupo.id, m.id)) }]} />
                     )}
                   </li>
                 ))}
@@ -158,10 +160,6 @@ export function InfoGrupo({ grupo, membros, meuId, souAdmin, aoFechar, aoMudar, 
 
         {erro && <p className={estilos.erro} role="alert">{erro}</p>}
 
-        <div className={estilos.acoes}>
-          <Botao variante="perigo" disabled={ocupado} onClick={() => { if (window.confirm("Sair deste grupo? Você perde o acesso às mensagens.")) void executar(() => sairDoGrupoAction(grupo.id), aoSair); }}>Sair do grupo</Botao>
-          {souAdmin && <Botao variante="perigo" disabled={ocupado} onClick={() => { if (window.confirm("Excluir o grupo e todas as mensagens? Não dá para desfazer.")) void executar(() => excluirGrupoAction(grupo.id), aoSair); }}>Excluir grupo</Botao>}
-        </div>
       </div>
     </div>
   );
