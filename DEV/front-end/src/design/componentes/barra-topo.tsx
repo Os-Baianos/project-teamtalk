@@ -49,11 +49,15 @@ export function BarraTopo() {
 
   // Fecha o menu Conta ao clicar fora, apertar Esc ou trocar de página.
   useEffect(() => {
-    const fechar = () => menu.current?.removeAttribute("open");
+    const fechar = (restaurarFoco = false) => {
+      if (!menu.current?.open) return;
+      menu.current.removeAttribute("open");
+      if (restaurarFoco) menu.current?.querySelector("summary")?.focus();
+    };
     const aoClicar = (e: MouseEvent) => {
       if (menu.current && !menu.current.contains(e.target as Node)) fechar();
     };
-    const aoTeclar = (e: KeyboardEvent) => { if (e.key === "Escape") fechar(); };
+    const aoTeclar = (e: KeyboardEvent) => { if (e.key === "Escape") fechar(true); };
     document.addEventListener("mousedown", aoClicar);
     document.addEventListener("keydown", aoTeclar);
     return () => {
@@ -81,7 +85,7 @@ export function BarraTopo() {
             {email && <div className={estilos.email}>{email}</div>}
               <Link href="/perfil" className={estilos.opcao}>Perfil</Link>
               <Link href="/conta/contatos" className={estilos.opcao}>
-                Contatos{pendentes > 0 && <span className={estilos.contagem}>{pendentes}</span>}
+                Contatos{pendentes > 0 && <span className={estilos.contagem} aria-label={`${pendentes} solicitações novas`}>{pendentes}</span>}
               </Link>
               <Link href="/configuracoes" className={estilos.opcao}>Configurações</Link>
               {dev && <Link href="/dev" className={estilos.opcao}>Admin</Link>}
