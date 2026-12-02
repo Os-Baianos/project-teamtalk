@@ -248,7 +248,7 @@ export default function PaginaConversas() {
     return ok;
   }
 
-  const { pessoas, enquetes, votar, encerrar } = useExtras(meuId, mensagens);
+  const { pessoas, enquetes, votar, encerrar, agendar } = useExtras(meuId, mensagens);
 
   function acrescentar(mensagem: Mensagem) {
     setMensagens((atual) => (atual.some((x) => x.id === mensagem.id) ? atual : [...atual, mensagem]));
@@ -272,6 +272,7 @@ export default function PaginaConversas() {
     },
     aoVotar: votar,
     aoEncerrar: encerrar,
+    aoAgendar: agendar,
   };
 
   const baloes: BalaoDado[] = mensagens.map((m) => {

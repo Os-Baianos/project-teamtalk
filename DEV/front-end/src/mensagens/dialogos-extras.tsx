@@ -68,6 +68,47 @@ export function DialogoContato({ carregar, aoEscolher, aoFechar }: {
   );
 }
 
+/** Encerramento da enquete: fechar agora, ou definir/trocar/tirar o prazo para fechar sozinha. */
+export function DialogoEncerramento({ encerraEm, aoAgendar, aoEncerrar, aoFechar }: {
+  encerraEm: string | null;
+  aoAgendar: (quando: string | null) => Promise<boolean>;
+  aoEncerrar: () => Promise<boolean>;
+  aoFechar: () => void;
+}) {
+  const [quando, setQuando] = useState("");
+  const [erro, setErro] = useState("");
+  const [ocupado, setOcupado] = useState(false);
+  useEsc(aoFechar);
+
+  async function rodar(fazer: () => Promise<boolean>, falha: string) {
+    setOcupado(true); setErro("");
+    const ok = await fazer();
+    setOcupado(false);
+    if (ok) aoFechar(); else setErro(falha);
+  }
+
+  return (
+    <div className={estilos.fundoDialogo} onMouseDown={aoFechar}>
+      <div className={`${estilos.dialogo} ${estilos.dialogoGrande}`} role="dialog" aria-modal="true" aria-label="Encerramento" onMouseDown={(e) => e.stopPropagation()}>
+        <header className={estilos.dialogoTopo}>
+          <h2>Encerramento</h2>
+          <button type="button" className={estilos.icone} onClick={aoFechar} aria-label="Fechar"><Icone nome="fechar" width={18} height={18} /></button>
+        </header>
+        <p className={grupos.contagem}>{encerraEm ? `Encerra sozinha em ${new Date(encerraEm).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "short", timeStyle: "short" })}.` : "Sem prazo: fica aberta até você encerrar."}</p>
+        <Campo id="encerramento-quando" rotulo="Encerrar automaticamente em" type="datetime-local" value={quando} onChange={(e) => setQuando(e.target.value)} />
+        <div className={grupos.acoes}>
+          <Botao ocupado={ocupado} disabled={!quando || Number.isNaN(Date.parse(quando)) || Date.parse(quando) <= Date.now()} onClick={() => void rodar(() => aoAgendar(new Date(quando).toISOString()), "Não foi possível definir o prazo. Escolha um horário futuro.")}>Definir prazo</Botao>
+          {encerraEm && <Botao variante="secundaria" disabled={ocupado} onClick={() => void rodar(() => aoAgendar(null), "Não foi possível tirar o prazo.")}>Tirar prazo</Botao>}
+        </div>
+        <div className={grupos.acoes}>
+          <Botao variante="perigo" disabled={ocupado} onClick={() => { if (window.confirm("Encerrar a enquete agora? Ninguém poderá votar depois.")) void rodar(aoEncerrar, "Não foi possível encerrar."); }}>Encerrar agora</Botao>
+        </div>
+        {erro && <p className={grupos.erro} role="alert">{erro}</p>}
+      </div>
+    </div>
+  );
+}
+
 /** Criar uma enquete: pergunta, de 2 a 6 opções e se aceita várias respostas. */
 export function DialogoEnquete({ aoCriar, aoFechar }: {
   aoCriar: (pergunta: string, opcoes: string[], multipla: boolean, anonima: boolean) => Promise<string | null>;
