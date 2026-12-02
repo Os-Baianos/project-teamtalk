@@ -12,7 +12,7 @@
 
 .identidade { display: grid; justify-items: center; gap: var(--espaco-2); text-align: center; }
 .foto { width: 5.5rem; height: 5.5rem; overflow: hidden; border-radius: var(--raio-pill); }
-.foto > * { width: 100%; height: 100%; }
+.foto > :is(img, span) { width: 100%; height: 100%; }
 .identidade strong { font-size: 1.15rem; overflow-wrap: anywhere; }
 .identidade span { font-size: var(--fonte-sm); color: var(--cor-secundaria); }
 .acoes { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--espaco-2); }
