@@ -82,6 +82,8 @@ type Props = {
   aoApagar: (id: string) => Promise<boolean>;
   aoBaixar: (id: string, visualizar?: boolean) => Promise<boolean>;
   extras?: Extras;
+  /** Janela extra (informações do grupo), desenhada dentro da tela. */
+  janela?: React.ReactNode;
   /** Modo comunidades: título da lista, textos próprios e informações do grupo. */
   grupo?: {
     titulo: string;
@@ -131,7 +133,7 @@ function Tiques({ status }: { status: StatusEnvio | "enviada" | "recebida" | "li
 
 export function TelaConversas({
   carregandoLista, carregandoMensagens, erroLista, aoTentarLista, erroHistorico, aoTentarHistorico, aoReenviar, conversas, novos, ativa, mensagens,
-  aoAbrir, aoVoltar, aoEnviar, aoEditar, aoApagar, aoBaixar, digitando, aoDigitar, grupo, extras,
+  aoAbrir, aoVoltar, aoEnviar, aoEditar, aoApagar, aoBaixar, digitando, aoDigitar, grupo, extras, janela,
 }: Props) {
   const [dialogo, setDialogo] = useState<"contato" | "enquete" | null>(null);
   const [texto, setTexto] = useState("");
@@ -598,6 +600,7 @@ export function TelaConversas({
         )}
       </section>
 
+      {janela}
       {dialogo === "contato" && extras && <DialogoContato carregar={extras.carregarContatos} aoEscolher={extras.aoEnviarContato} aoFechar={() => setDialogo(null)} />}
       {dialogo === "enquete" && extras && <DialogoEnquete aoCriar={extras.aoCriarEnquete} aoFechar={() => setDialogo(null)} />}
       {dados && (

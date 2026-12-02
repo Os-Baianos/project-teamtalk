@@ -5,7 +5,8 @@ import type { FormEvent } from "react";
 import { Botao, Campo } from "@design/componentes";
 import { Icone } from "@design/icones/icone";
 import { Avatar } from "../contatos/avatar";
-import estilos from "../grupos/grupos.module.css";
+import grupos from "../grupos/grupos.module.css";
+import estilos from "../app/conversas/conversas.module.css";
 
 export type PessoaEscolhivel = { id: string; nome: string; arroba: string; fotoUrl?: string | null };
 
@@ -42,26 +43,26 @@ export function DialogoContato({ carregar, aoEscolher, aoFechar }: {
   }
 
   return (
-    <div className={estilos.fundo} onMouseDown={aoFechar}>
-      <div className={estilos.painel} role="dialog" aria-modal="true" aria-label="Enviar contato" onMouseDown={(e) => e.stopPropagation()}>
-        <header className={estilos.painelTopo}>
+    <div className={estilos.fundoDialogo} onMouseDown={aoFechar}>
+      <div className={`${estilos.dialogo} ${estilos.dialogoGrande}`} role="dialog" aria-modal="true" aria-label="Enviar contato" onMouseDown={(e) => e.stopPropagation()}>
+        <header className={estilos.dialogoTopo}>
           <h2>Enviar contato</h2>
-          <Botao variante="discreta" onClick={aoFechar} aria-label="Fechar"><Icone nome="fechar" width={18} height={18} /></Botao>
+          <button type="button" className={estilos.icone} onClick={aoFechar} aria-label="Fechar"><Icone nome="fechar" width={18} height={18} /></button>
         </header>
         <Campo id="buscar-contato-enviar" rotulo="Buscar contato" value={filtro} onChange={(e) => setFiltro(e.target.value)} autoComplete="off" />
-        <ul className={estilos.seletorLista} aria-label="Contatos">
+        <ul className={grupos.seletorLista} aria-label="Contatos">
           {visiveis.map((p) => (
             <li key={p.id}>
-              <button type="button" className={estilos.opcao} style={{ width: "100%", background: "transparent", border: 0, textAlign: "left", font: "inherit" }} disabled={enviando} onClick={() => void escolher(p.id)}>
+              <button type="button" className={estilos.linhaContato} disabled={enviando} onClick={() => void escolher(p.id)}>
                 <Avatar nome={p.nome} fotoUrl={p.fotoUrl} />
-                <span className={estilos.nomes}><strong>{p.nome}</strong><span>@{p.arroba}</span></span>
+                <span><strong>{p.nome}</strong><span>@{p.arroba}</span></span>
               </button>
             </li>
           ))}
-          {lista && visiveis.length === 0 && <li className={estilos.vazio}>Nenhum contato encontrado.</li>}
-          {!lista && <li className={estilos.vazio}>Carregando…</li>}
+          {lista && visiveis.length === 0 && <li className={grupos.vazio}>Nenhum contato encontrado.</li>}
+          {!lista && <li className={grupos.vazio}>Carregando…</li>}
         </ul>
-        {erro && <p className={estilos.erro} role="alert">{erro}</p>}
+        {erro && <p className={grupos.erro} role="alert">{erro}</p>}
       </div>
     </div>
   );
@@ -89,28 +90,28 @@ export function DialogoEnquete({ aoCriar, aoFechar }: {
   }
 
   return (
-    <div className={estilos.fundo} onMouseDown={aoFechar}>
-      <form className={estilos.painel} role="dialog" aria-modal="true" aria-label="Criar enquete" onMouseDown={(e) => e.stopPropagation()} onSubmit={enviar}>
-        <header className={estilos.painelTopo}>
+    <div className={estilos.fundoDialogo} onMouseDown={aoFechar}>
+      <form className={`${estilos.dialogo} ${estilos.dialogoGrande}`} role="dialog" aria-modal="true" aria-label="Criar enquete" onMouseDown={(e) => e.stopPropagation()} onSubmit={enviar}>
+        <header className={estilos.dialogoTopo}>
           <h2>Criar enquete</h2>
-          <Botao variante="discreta" onClick={aoFechar} aria-label="Fechar"><Icone nome="fechar" width={18} height={18} /></Botao>
+          <button type="button" className={estilos.icone} onClick={aoFechar} aria-label="Fechar"><Icone nome="fechar" width={18} height={18} /></button>
         </header>
         <Campo id="pergunta-enquete" rotulo="Pergunta" value={pergunta} onChange={(e) => setPergunta(e.target.value)} maxLength={300} autoComplete="off" autoFocus />
         {opcoes.map((o, i) => (
-          <div key={i} style={{ display: "flex", gap: "var(--espaco-2)", alignItems: "flex-end" }}>
-            <div style={{ flex: 1 }}>
+          <div key={i} className={estilos.linhaOpcao}>
+            <div>
               <Campo id={`opcao-enquete-${i}`} rotulo={`Opção ${i + 1}`} value={o} maxLength={100} autoComplete="off" onChange={(e) => setOpcoes((a) => a.map((x, j) => (j === i ? e.target.value : x)))} />
             </div>
             {opcoes.length > 2 && <Botao variante="discreta" onClick={() => setOpcoes((a) => a.filter((_, j) => j !== i))} aria-label={`Remover opção ${i + 1}`}>Remover</Botao>}
           </div>
         ))}
         {opcoes.length < 6 && <Botao variante="secundaria" onClick={() => setOpcoes((a) => [...a, ""])}>Adicionar opção</Botao>}
-        <label className={estilos.interruptor}>
+        <label className={grupos.interruptor}>
           <input type="checkbox" checked={multipla} onChange={(e) => setMultipla(e.target.checked)} />
           <span>Permitir várias respostas</span>
         </label>
-        {erro && <p className={estilos.erro} role="alert">{erro}</p>}
-        <div className={estilos.acoes}>
+        {erro && <p className={grupos.erro} role="alert">{erro}</p>}
+        <div className={grupos.acoes}>
           <Botao variante="secundaria" onClick={aoFechar} disabled={enviando}>Cancelar</Botao>
           <Botao type="submit" ocupado={enviando} disabled={!pergunta.trim() || preenchidas < 2}>Enviar</Botao>
         </div>
