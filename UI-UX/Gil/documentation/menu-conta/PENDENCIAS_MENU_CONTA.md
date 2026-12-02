@@ -1,8 +1,8 @@
 # TeamTalk — Pendências de Validação do Menu Conta
 
 **Issue:** #134  
-**Versão documental:** 1.3  
-**Data:** 30/11/2026
+**Versão documental:** 1.4  
+**Data:** 02/12/2026
 
 Este documento distingue decisões aprovadas, implementação identificada e testes ainda necessários. A aprovação visual/documental não equivale à homologação técnica.
 
@@ -39,9 +39,13 @@ Este documento distingue decisões aprovadas, implementação identificada e tes
 
 ## 4. Dependências e governança
 
-- Fonte dos 54 tokens: branch `docs/132-tokens`, arquivos `UI-UX/tokens/teamtalk.tokens.json` e `UI-UX/tokens/teamtalk.css`.
-- PR #248 permanece aberto; não foi alterado nesta revisão.
-- PR #249 permanece em rascunho; não foi alterado nesta revisão.
+- Fonte dos 54 tokens: diretório canônico `UI-UX/tokens/` na main, arquivos `UI-UX/tokens/teamtalk.tokens.json` e `UI-UX/tokens/teamtalk.css`.
+- PR #248 integrado à main em 02/12/2026.
+- PR #249 pronto para revisão; aguardar revisão de Luana antes de liberar #250.
 - Implementação auditada na branch `fix/134-menu-conta`.
 - Acordo de Gil e Luana para os três ajustes visuais foi confirmado pelo usuário.
 - Nenhuma alteração de tokens globais foi realizada.
+
+## Atualização de 02/12/2026
+
+Branch sincronizada com a main (356c423); 54 tokens conferidos sem divergências. Escape não deve deslocar foco quando o menu está fechado; limites de largura adaptados ao viewport. Validação em navegador pendente. DEV deve avaliar tratamento de erros de remoção push e signOut; lógica de autenticação preservada. PR #250 permanece em rascunho até revisão do #249 e validações necessárias.

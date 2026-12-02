@@ -1,8 +1,8 @@
 # TeamTalk — Estados do Menu Conta
 
 **Issue:** #134  
-**Versão documental:** 1.3  
-**Data:** 30/11/2026
+**Versão documental:** 1.4  
+**Data:** 02/12/2026
 
 ## 1. Fechado
 
@@ -18,7 +18,7 @@
 - Conteúdo na ordem implementada: e-mail (se disponível), Perfil, Contatos, Configurações, Admin condicional e Sair.
 - O texto do gatilho muda para **#44b9ff**, conforme a referência observada `componentes_observados.barra_topo.valores.menu_aberto` do JSON da issue #132.
 - O valor `#44b9ff` é uma referência de componente observada no JSON; não é um token global adicional.
-- Painel mantém a sombra intensa atual: `0 8px 24px rgb(0 0 0 / 45%)).
+- Painel mantém a sombra intensa atual: `0 8px 24px rgb(0 0 0 / 45%)`.
 
 ## 3. Hover
 
@@ -29,7 +29,7 @@
 
 - Links e botão Sair usam `:focus-visible` com tokens globais.
 - Gatilho nativo `summary` operável por teclado.
-- Escape fecha o painel e tenta restaurar o foco ao gatilho.
+- Escape fecha somente o painel aberto e restaura o foco ao gatilho.
 - Clique externo (`mousedown`) e mudança de rota fecham o painel.
 - Ordem de foco segue a ordem natural do DOM.
 
@@ -38,7 +38,7 @@
 - Viewports: 390 × 844 px (mobile) e 1440 × 900 px (desktop).
 - Mesmo componente nos dois contextos.
 - Breakpoint global: mobile até 719 px; desktop a partir de 720 px.
-- Painel limitado entre 14rem e 18rem, também condicionado ao viewport.
+- Painel com mínimo preferencial de 14rem e máximo de 18rem, ambos limitados ao espaço disponível.
 - Testar viewports estreitos, zoom e ausência de overflow/corte.
 
 ## 6. Movimento
@@ -48,3 +48,7 @@ Preservar os parâmetros e durações atualmente implementados no CSS: `.15s`, `
 ## 7. Evidências pendentes
 
 Capturas em navegadores reais, teclado, leitor de tela, zoom de 200%, reflow, movimento reduzido e contraste renderizado ainda precisam ser registrados. A prancha e a documentação não equivalem à certificação de acessibilidade.
+
+## Atualização de 02/12/2026
+
+Branch sincronizada com a main (356c423); 54 tokens conferidos sem divergências. Escape não deve deslocar foco quando o menu está fechado; limites de largura adaptados ao viewport. Validação em navegador pendente. DEV deve avaliar tratamento de erros de remoção push e signOut; lógica de autenticação preservada. PR #250 permanece em rascunho até revisão do #249 e validações necessárias.

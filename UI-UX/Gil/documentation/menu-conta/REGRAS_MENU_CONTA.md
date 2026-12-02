@@ -1,8 +1,8 @@
 # TeamTalk — Regras e Interações do Menu Conta
 
 **Issue:** #134  
-**Versão documental:** 1.3  
-**Data:** 30/11/2026
+**Versão documental:** 1.4  
+**Data:** 02/12/2026
 
 ## 1. Gatilho Conta
 
@@ -23,7 +23,7 @@
 
 ## 3. Contador
 
-O total é `solicitacoes.recebidas.length), carregado por `lerContaContatos()` e atualizado por `useContatosAoVivo`. Quando maior que zero, aparece no gatilho e em Contatos.
+O total é `solicitacoes.recebidas.length`, carregado por `lerContaContatos()` e atualizado por `useContatosAoVivo`. Quando maior que zero, aparece no gatilho e em Contatos.
 
 ## 4. Sair
 
@@ -33,7 +33,7 @@ Preservar o formulário com `action={sairAction}`. O cliente limpa cache e tenta
 
 - Gatilho, links e botão Sair com pelo menos 44 px.
 - Foco visível com tokens globais.
-- Escape fecha o painel e tenta restaurar o foco ao gatilho.
+- Escape fecha somente o painel aberto e restaura o foco ao gatilho.
 - Clique externo (`mousedown`) e mudança de rota fecham o menu.
 - Não usar `tabindex` positivo.
 
@@ -42,17 +42,17 @@ Preservar o formulário com `action={sairAction}`. O cliente limpa cache e tenta
 - Viewports: 390 × 844 px e 1440 × 900 px.
 - Mesmo componente em mobile e desktop.
 - Breakpoint global: mobile até 719 px; desktop a partir de 720 px.
-- Painel: mínimo 14rem; máximo `min(18rem, calc(100vw - 2 * var(--espaco-3)))`.
+- Painel: mínimo preferencial 14rem; máximo 18rem, ambos limitados ao espaço disponível (`100vw - 2 * var(--espaco-5) - var(--espaco-3)`).
 - Validar ausência de overflow/corte em larguras estreitas.
 
 ## 7. Tokens e decisões visuais
 
-A fonte única dos **54 tokens globais** é a branch `docs/132-tokens`, arquivos `UI-UX/tokens/teamtalk.tokens.json` e `UI-UX/tokens/teamtalk.css`. Não criar, remover ou alterar tokens nesta issue.
+A fonte única dos **54 tokens globais** é a diretório canônico `UI-UX/tokens/` na main, arquivos `UI-UX/tokens/teamtalk.tokens.json` e `UI-UX/tokens/teamtalk.css`. Não criar, remover ou alterar tokens nesta issue.
 
 Decisões aprovadas:
 - **Sombra:** manter `0 8px 24px rgb(0 0 0 / 45%)`, preservando a sombra mais intensa atual em vez do valor genérico de `--sombra-painel`.
 - **Animações:** manter os parâmetros atuais no CSS (`.15s`, `.18s`, `.2s`, `.25s` e `.4s`), sem substituí-los por `--duracao-interacao`.
-- **Estado aberto:** usar `#44b9ff), conforme `componentes_observados.barra_topo.valores.menu_aberto` no JSON da issue #132. Esse valor observado não constitui token global novo.
+- **Estado aberto:** usar `#44b9ff`, conforme `componentes_observados.barra_topo.valores.menu_aberto` no JSON da issue #132. Esse valor observado não constitui token global novo.
 - Hover das opções permanece com fundo transparente e texto `--cor-primaria`.
 
 ## 8. Acessibilidade
@@ -62,3 +62,7 @@ Decisões aprovadas:
 - Validar foco, teclado, leitor de tela, zoom de 200%, reflow e movimento reduzido.
 - Medir cores no estado renderizado, incluindo o novo estado aberto `#44b9ff`.
 - Não declarar conformidade WCAG AA sem evidências de homologação.
+
+## Atualização de 02/12/2026
+
+Branch sincronizada com a main (356c423); 54 tokens conferidos sem divergências. Escape não deve deslocar foco quando o menu está fechado; limites de largura adaptados ao viewport. Validação em navegador pendente. DEV deve avaliar tratamento de erros de remoção push e signOut; lógica de autenticação preservada. PR #250 permanece em rascunho até revisão do #249 e validações necessárias.

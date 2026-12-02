@@ -98,7 +98,7 @@ button.opcao:focus-visible { border-radius: var(--raio-sm); }
 .conta { margin-left: auto; }
 .conta .suspenso { left: auto; right: var(--espaco-3); transform-origin: top right; }
 /* Caixa opaca: usa a superfície escura compartilhada para manter a mesma cor sobre barra e página. */
-.conta .suspenso { min-width: 14rem; max-width: min(18rem, calc(100vw - 2 * var(--espaco-3))); background: var(--cor-topo); }
+.conta .suspenso { min-width: min(14rem, max(0px, calc(100vw - 2 * var(--espaco-5) - var(--espaco-3)))); max-width: min(18rem, max(0px, calc(100vw - 2 * var(--espaco-5) - var(--espaco-3)))); box-sizing: border-box; background: var(--cor-topo); }
 .email {
   padding: var(--espaco-2) var(--espaco-4);
   color: var(--cor-topo-texto-suave);

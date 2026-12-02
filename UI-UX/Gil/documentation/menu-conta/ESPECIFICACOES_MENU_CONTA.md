@@ -2,8 +2,8 @@
 
 **Issue:** #134  
 **Responsável UI/UX:** Gil  
-**Versão documental:** 1.3  
-**Data:** 30/11/2026  
+**Versão documental:** 1.4  
+**Data:** 02/12/2026  
 **Branch de implementação:** `fix/134-menu-conta`
 
 ## 1. Objetivo e escopo
@@ -21,13 +21,13 @@ Fora do escopo: redesign da barra superior, novas opções/rotas, alteração de
 
 ## 2. Fonte de verdade dos tokens
 
-A issue #132 consolidou **54 tokens globais**. A fonte unificada é a branch `docs/132-tokens`, nos arquivos:
+A issue #132 consolidou **54 tokens globais**. A fonte unificada é a diretório canônico `UI-UX/tokens/` na main, nos arquivos:
 - `UI-UX/tokens/teamtalk.tokens.json`
 - `UI-UX/tokens/teamtalk.css`
 
 A auditoria confirmou 54 declarações no CSS global e 20 referências de tokens no CSS Module do Menu Conta, todas existentes. Nenhum token global foi criado, removido ou alterado nesta issue.
 
-Enquanto o PR #248 não estiver integrado, consultar a branch `docs/132-tokens`. Não utilizar cópias legadas em `UI-UX/Gil/tokens/` como fonte dos tokens unificados.
+O PR #248 foi integrado à main em 02/12/2026. Não utilizar cópias legadas em `UI-UX/Gil/tokens/` como fonte dos tokens unificados.
 
 ## 3. Decisões visuais aprovadas para a issue #134
 
@@ -58,7 +58,7 @@ O total corresponde a `solicitacoes.recebidas.length`, carregado por `lerContaCo
 - Primeira linha da barra: `min-height: 3.5rem` (56 px com raiz de 16 px).
 - Segunda linha: `min-height: 3rem` (48 px com raiz de 16 px).
 - Gatilho, opções e Sair: `min-height: var(--toque-minimo)` (44 px).
-- Painel: mínimo 14rem (224 px), máximo `min(18rem, calc(100vw - 2 * var(--espaco-3)))`.
+- Painel: mínimo preferencial 14rem (224 px), máximo 18rem, ambos limitados ao espaço disponível (`100vw - 2 * var(--espaco-5) - var(--espaco-3)`).
 - Painel ancorado à direita do gatilho.
 - Viewports de referência: mobile 390 × 844 px e desktop 1440 × 900 px.
 - Breakpoint global: mobile até 719 px; desktop a partir de 720 px. Não há breakpoint próprio do menu.
@@ -67,7 +67,7 @@ Validar overflow e corte em viewports estreitos e zoom de 200%.
 
 ## 7. Interação e saída
 
-O painel fecha por clique externo (`mousedown`), Escape e mudança de rota. Escape remove o atributo `open` e tenta devolver o foco ao `summary`.
+O painel fecha por clique externo (`mousedown`), Escape e mudança de rota. Escape remove o atributo `open` somente quando o painel está aberto e devolve o foco ao `summary`.
 
 O formulário Sair usa `sairAction`. No cliente, chama `limparCache()` e tenta obter `CHAVE_ENDPOINT` do `localStorage`; no servidor, remove a assinatura push correspondente quando há endpoint, encerra a sessão Supabase e redireciona para `/login`. A execução completa precisa ser testada em ambiente de teste.
 
@@ -76,7 +76,7 @@ O formulário Sair usa `sairAction`. No cliente, chama `limparCache()` e tenta o
 - Componente, ordem dos links, destinos, permissões e ação de saída preservados.
 - Alvos interativos com pelo menos 44 px.
 - Hover das opções com fundo transparente e texto `--cor-primaria`.
-- Gatilho aberto com cor `#44b9ff).
+- Gatilho aberto com cor `#44b9ff`.
 - Sombra intensa e animações atuais preservadas.
 - Foco visível e fechamento por Escape/clique externo/rota.
 - Sem overflow nos viewports homologados.
@@ -85,3 +85,7 @@ O formulário Sair usa `sairAction`. No cliente, chama `limparCache()` e tenta o
 ## 9. Homologação pendente
 
 Permanecem pendentes evidências de contraste renderizado, teclado, leitor de tela, zoom/reflow, Chrome Android, Safari iOS, movimento reduzido e fluxo completo de Sair. A documentação não certifica conformidade WCAG AA.
+
+## Atualização de 02/12/2026
+
+Branch sincronizada com a main (356c423); 54 tokens conferidos sem divergências. Escape não deve deslocar foco quando o menu está fechado; limites de largura adaptados ao viewport. Validação em navegador pendente. DEV deve avaliar tratamento de erros de remoção push e signOut; lógica de autenticação preservada. PR #250 permanece em rascunho até revisão do #249 e validações necessárias.
