@@ -198,8 +198,8 @@
       "Desktop3.png": "c03ebbdc7ae79d48b56fab8a8d2588c958edec06eb9564b78390dc52853e213f",
       "Desktop3.svg": "27d24384e2405bb04343bbd31bdd23cd98aebb5466d573b2b26f07ca661187a9"
     },
-    "integration": "Integração antecipada autorizada no [PR #249](https://github.com/Os-Baianos/project-teamtalk/pull/249), em rascunho. A referência compartilhada está proposta no [PR #248](https://github.com/Os-Baianos/project-teamtalk/pull/248), ainda sem merge. Até sua integração, consultar a [branch de tokens](https://github.com/Os-Baianos/project-teamtalk/tree/docs/132-tokens/UI-UX/tokens). Reconciliar com a main após o merge do #248 e obter revisão definitiva antes de retirar o rascunho ou mesclar o #249.",
+    "integration": "O PR #248 foi integrado à main em 02/12/2026. A fonte compartilhada vigente é `UI-UX/tokens/`; os 54 tokens globais foram conferidos entre CSS e JSON, sem divergências. A atualização da branch e a revisão definitiva da issue #133 permanecem pendentes. Não duplicar tokens nem realizar merge automático.",
     "pull_request": "https://github.com/Os-Baianos/project-teamtalk/pull/249",
-    "dependency_status": "PR #248 aberto, sem merge; reconciliar após integração"
+    "dependency_status": "PR #248 integrado em 02/12/2026; atualização da branch pendente"
   }
 }

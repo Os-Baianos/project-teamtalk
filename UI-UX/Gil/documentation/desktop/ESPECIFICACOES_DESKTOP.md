@@ -133,9 +133,9 @@ Exportações com Roboto, fallback previsto na família Amazon Ember, Helvetica 
 
 ## Dependência do Design System
 
-PR #248 aberto e sem merge na consulta da conferência final de 30/11/2026; revisão da Luana pendente. Revalidado na etapa 7: aberto, sem merge e sem revisões; revalidar antes do merge; não duplicar tokens nem realizar merge próprio.
+Histórico de 30/11/2026: PR #248 aberto, sem merge e sem revisão registrada na conferência. Atualização de 02/12/2026: O PR #248 foi integrado à main em 02/12/2026. A fonte compartilhada vigente é `UI-UX/tokens/`; os 54 tokens globais foram conferidos entre CSS e JSON, sem divergências. A atualização da branch e a revisão definitiva da issue #133 permanecem pendentes. Não duplicar tokens nem realizar merge automático.
 
 
 ## Integração em dois commits
 
-O primeiro commit contém os 12 arquivos novos. Os quatro arquivos compartilhados serão reconciliados com a main após o merge do [PR #248](https://github.com/Os-Baianos/project-teamtalk/pull/248). Até lá, a referência dos tokens compartilhados está na [branch docs/132-tokens](https://github.com/Os-Baianos/project-teamtalk/tree/docs/132-tokens/UI-UX/tokens); o destino definitivo é `UI-UX/tokens/`. Não duplicar tokens. Não realizar merge da issue #133 antes de resolver a dependência.
+O primeiro commit contém os 12 arquivos novos. O PR #248 foi integrado à main em 02/12/2026. A fonte compartilhada vigente é `UI-UX/tokens/`; os 54 tokens globais foram conferidos entre CSS e JSON, sem divergências. A atualização da branch e a revisão definitiva da issue #133 permanecem pendentes. Não duplicar tokens nem realizar merge automático.

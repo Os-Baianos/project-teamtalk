@@ -21,9 +21,8 @@ D-13: front-end atual é referência visual; tokens em `UI-UX/tokens/`. D-14: JS
 
 Etapas 1–4 aprovadas pelo Gil; revisão da Luana e validação técnica pendentes. Consultar [registro compartilhado](../../tokens/REGISTRO_DE_DECISOES.md).
 
-
 ## Issue #133 — Layout desktop
 
-[Handoff desktop aprovado](../documentation/desktop/README.md). Referência: front-end atual (snapshot d2af5a3); desktop a partir de 720 px, lista 22 rem (352 px com raiz 16 px), chat flexível; mobile até 719 px, uma coluna por vez. E01 nenhuma conversa selecionada, E02 conversa aberta, E03 lista vazia. Três pranchas aprovadas pelo responsável de UI-UX; revisão da Luana pendente. Validação dimensional isolada 12/12 conforme relatório; validação funcional e acessibilidade pendentes. RNF02 depende do PO. Tokens compartilhados da issue #132 dependem do PR #248; não duplicar. Esta seção não redefine regras funcionais históricas.
+[Handoff desktop aprovado](../documentation/desktop/README.md). Referência: front-end atual (snapshot d2af5a3); desktop a partir de 720 px, lista 22 rem (352 px com raiz 16 px), chat flexível; mobile até 719 px, uma coluna por vez. E01 nenhuma conversa selecionada, E02 conversa aberta, E03 lista vazia. Três pranchas aprovadas pelo responsável de UI-UX; revisão da Luana pendente. Validação dimensional isolada 12/12 conforme relatório; validação funcional e acessibilidade pendentes. RNF02 depende do PO. Tokens compartilhados da issue #132 estão integrados à main; não duplicar. Esta seção não redefine regras funcionais históricas.
 
-> Integração antecipada autorizada no [PR #249](https://github.com/Os-Baianos/project-teamtalk/pull/249), em rascunho. A referência compartilhada está proposta no [PR #248](https://github.com/Os-Baianos/project-teamtalk/pull/248), ainda sem merge. Até sua integração, consultar a [branch de tokens](https://github.com/Os-Baianos/project-teamtalk/tree/docs/132-tokens/UI-UX/tokens). Reconciliar com a main após o merge do #248 e obter revisão definitiva antes de retirar o rascunho ou mesclar o #249.
+> O PR #248 foi integrado à main em 02/12/2026. A fonte compartilhada vigente é `UI-UX/tokens/`; os 54 tokens globais foram conferidos entre CSS e JSON, sem divergências. A atualização da branch e a revisão definitiva da issue #133 permanecem pendentes. Não duplicar tokens nem realizar merge automático.
