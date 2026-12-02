@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title desc">
+  <title id="title">Símbolo TeamTalk</title><desc id="desc">Balão de conversa laranja contornado em grafite com a letra T em grafite.</desc>
+  <path d="M15 5h34a8 8 0 0 1 8 8v27a8 8 0 0 1-8 8H34L16 60V48h-1a8 8 0 0 1-8-8V13a8 8 0 0 1 8-8Z" fill="#FF9900" stroke="#161D26" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M17 19h30v7H36v18h-8V26H17Z" fill="#161D26"/>
+</svg>
