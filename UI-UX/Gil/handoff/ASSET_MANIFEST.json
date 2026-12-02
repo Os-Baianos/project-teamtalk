@@ -142,7 +142,8 @@
     "documentation/tela-conversa/TeamTalk_Conversa.pdf",
     "handoff/GUIA_IMPLEMENTACAO_UIUX.md",
     "handoff/REGISTRO_DE_DECISOES.md",
-    "tokens/teamtalk.tokens.json",
-    "tokens/teamtalk.css"
+    "../tokens/teamtalk.tokens.json",
+    "../tokens/teamtalk.css",
+    "../tokens/reference/DesignSystem.png"
   ]
 }

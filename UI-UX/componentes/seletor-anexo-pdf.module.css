@@ -44,14 +44,14 @@
   border: 1px solid var(--cor-primaria);
   border-radius: 8px;
   background: var(--cor-primaria);
-  color: white;
+  color: var(--cor-sobre-primaria);
   font: inherit;
   font-weight: 700;
   text-align: center;
   cursor: pointer;
 }
 
-.seletor .remover { background: var(--cor-superficie); color: var(--cor-primaria); }
+.seletor .remover { background: var(--cor-superficie); color: var(--cor-link); }
 .controle:hover { background: var(--cor-primaria-hover); }
 .seletor .remover:hover { background: var(--cor-fundo); }
 .controle:focus-within { outline: 3px solid var(--cor-foco); outline-offset: 3px; }
