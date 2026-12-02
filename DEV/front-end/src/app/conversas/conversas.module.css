@@ -247,3 +247,20 @@
 /* Balão da enquete mais largo (no celular ocupa quase a linha toda) */
 .balao:has(.enquete) { width: min(26rem, 92%); max-width: none; }
 .enquete { min-width: 0; }
+
+/* Pré-visualização de arquivos */
+.dialogoPrevia { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: var(--espaco-3); width: min(52rem, 100%); height: 100%; max-height: 100%; }
+.previaNome { display: grid; min-width: 0; }
+.previaNome strong, .previaNome em { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.previaNome em { font-style: normal; font-size: var(--fonte-xs); color: var(--cor-secundaria); }
+.previaAcoes { display: flex; flex: none; align-items: center; gap: var(--espaco-2); }
+.previaCorpo { min-height: 0; overflow: auto; background: var(--cor-fundo); border-radius: var(--raio-sm); -webkit-overflow-scrolling: touch; }
+.paginasPdf { display: grid; gap: var(--espaco-2); padding: var(--espaco-2); }
+.paginasPdf canvas { background: #fff; box-shadow: var(--sombra-painel); }
+.textoPrevia { margin: 0; padding: var(--espaco-3); white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--fonte-sm); }
+.tabelaCsv { padding: var(--espaco-2); overflow-x: auto; }
+.tabelaCsv table { border-collapse: collapse; font-size: var(--fonte-sm); }
+.tabelaCsv th, .tabelaCsv td { padding: 4px 10px; border: var(--borda-fina) solid var(--cor-borda); text-align: left; white-space: nowrap; }
+.tabelaCsv th { background: var(--cor-superficie); }
+.previaAviso { margin: var(--espaco-2) 0 0; font-size: var(--fonte-xs); color: var(--cor-secundaria); }
+@media (max-width: 640px) { .raiz:has(.dialogoPrevia) .fundoDialogo { padding: 0; } .dialogoPrevia { border-radius: 0; } }

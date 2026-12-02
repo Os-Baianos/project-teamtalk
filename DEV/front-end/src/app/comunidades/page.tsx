@@ -208,6 +208,14 @@ export default function PaginaComunidades() {
     return true;
   }
 
+  /** Endereço temporário (5 min) para ver o arquivo sem baixar. */
+  async function urlArquivo(id: string) {
+    const m = mensagens.find((x) => x.id === id);
+    if (!m?.anexo_caminho || anexoExpirado(m.criado_em, m.anexo_caminho)) return null;
+    const { data } = await criarClienteNavegador().storage.from("anexos").createSignedUrl(m.anexo_caminho, 300);
+    return data?.signedUrl ?? null;
+  }
+
   async function editar(id: string, texto: string) {
     const ok = await editarMensagemAction(id, texto);
     if (ok) { setMensagens((atual) => atual.map((x) => (x.id === id ? { ...x, texto, editada_em: new Date().toISOString() } : x))); void carregarLista(); }
@@ -310,6 +318,7 @@ export default function PaginaComunidades() {
         aoEditar={editar}
         aoApagar={apagar}
         aoBaixar={baixar}
+        aoUrlArquivo={urlArquivo}
         extras={extras}
         janela={info && ativa && meuId ? (
         <InfoGrupo
