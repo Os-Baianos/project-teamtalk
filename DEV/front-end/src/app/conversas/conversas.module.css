@@ -244,3 +244,6 @@
 .votosDetalhe li { display: flex; align-items: center; gap: var(--espaco-2); }
 .votosDetalhe li > :first-child { width: 1.6rem; height: 1.6rem; font-size: .75rem; }
 .votosDetalhe em { font-size: var(--fonte-xs); color: var(--cor-secundaria); font-style: normal; }
+/* Balão da enquete mais largo (no celular ocupa quase a linha toda) */
+.balao:has(.enquete) { width: min(26rem, 92%); max-width: none; }
+.enquete { min-width: 0; }
