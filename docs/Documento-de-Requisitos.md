@@ -236,7 +236,7 @@ Esta seção registra decisões adotadas pela equipe para permitir o planejament
 
 | Tema | Diretriz provisória | Observação |
 |---|---|---|
-| Tamanho máximo de PDF | 10 MB por arquivo | Valor inicial sujeito a validação técnica e do cliente. |
+| Tamanho máximo de PDF | 50 MB por arquivo (50.000.000 bytes) | Decisão da equipe registrada na [Issue #347](https://github.com/Os-Baianos/project-teamtalk/issues/347), em substituição ao valor inicial de 10 MB. A compatibilidade do caminho de upload com o limite deverá ser validada na infraestrutura de hospedagem. |
 | Armazenamento por usuário | Sem quota individual no MVP | Aplicar limites globais de infraestrutura, monitoramento e alertas; capacidade deverá ser dimensionada antes da produção. |
 | Recuperação de senha | Solicitação ao TI para redefinição segura; avaliar fluxo por link/token único, de curta validade, enviado ao e-mail corporativo | Não enviar senhas em texto puro por e-mail. O fluxo final depende da infraestrutura de e-mail e da política de identidade da empresa. |
 | Retenção de mensagens e PDFs | Não implementar exclusão automática por prazo no MVP até definição de política | A ausência de expurgo automático não autoriza retenção ilimitada sem avaliação. A política de retenção, descarte, backup e atendimento aos direitos dos titulares deverá ser aprovada antes da operação com dados reais. |
@@ -258,7 +258,7 @@ Os grupos, responsáveis, datas, critérios de aceite e quantitativos de cada fa
 
 ## 10.3 Pendências que continuam abertas
 
-- Confirmar limite de tamanho dos PDFs e necessidade de quota de armazenamento.
+- Validar a arquitetura de upload/hospedagem para suportar PDFs de até 50 MB sem contornar a validação de conteúdo no servidor; definir também a quota de armazenamento.
 - Aprovar política de recuperação de senha e canal de suporte do TI.
 - Definir prazos de retenção, descarte, backup e eventual exclusão de mensagens e arquivos.
 - Confirmar se a importação CSV será necessária e obter o modelo/formato de dados.
