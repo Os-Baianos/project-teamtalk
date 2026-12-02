@@ -1,7 +1,7 @@
 # TeamTalk — Estados do Menu Conta
 
 **Issue:** #134  
-**Versão documental:** 1.6  
+**Versão documental:** 1.7  
 **Data:** 02/12/2026
 
 ## 1. Fechado
@@ -51,13 +51,17 @@ Capturas em navegadores reais, teclado, leitor de tela, zoom de 200%, reflow, mo
 
 ## Atualização de 02/12/2026
 
-Branch sincronizada com a main (356c423); 54 tokens conferidos sem divergências. Escape não deve deslocar foco quando o menu está fechado; limites de largura adaptados ao viewport. Validação visual e de interações na aplicação real confirmada pelo responsável UI/UX em 02/12/2026; evidências técnicas detalhadas pendentes. DEV deve avaliar tratamento de erros de remoção push e signOut; lógica de autenticação preservada. PR #250 permanece em rascunho até resolução ou aceite formal das validações necessárias.
+Branch sincronizada com a main (356c423); 54 tokens conferidos sem divergências. Escape não deve deslocar foco quando o menu está fechado; limites de largura adaptados ao viewport. Validação visual e de interações na aplicação real confirmada pelo responsável UI/UX em 02/12/2026; evidências técnicas detalhadas pendentes. DEV deve avaliar tratamento de erros de remoção push e signOut; lógica de autenticação preservada. À época, PR #250 permanecia em rascunho; situação atual registrada abaixo.
 
 ## Consolidação da validação — 02/12/2026
 
-O responsável UI/UX confirmou em conversa que conferiu a aplicação real e aprovou a validação visual e de interações. Mantêm-se as decisões de cor #44B9FF, sombra e animações, os 54 tokens globais e as correções de foco e largura do commit 97ed5f0. Não foram fornecidas capturas, matriz de resultados por navegador ou evidências independentes ao assistente. A aprovação não certifica WCAG AA, nem comprova individualmente leitor de tela, zoom/reflow, movimento reduzido, contraste renderizado, compatibilidade Android/iOS ou encerramento real da sessão. Essas verificações específicas e o tratamento de erros de logout pela equipe DEV permanecem pendentes de evidência. PR #249 integrado à main em 02/12/2026. PR #250 deve permanecer em rascunho até resolução ou aceite formal das pendências aplicáveis; sem merge automático.
+O responsável UI/UX confirmou em conversa que conferiu a aplicação real e aprovou a validação visual e de interações. Mantêm-se as decisões de cor #44B9FF, sombra e animações, os 54 tokens globais e as correções de foco e largura do commit 97ed5f0. Não foram fornecidas capturas, matriz de resultados por navegador ou evidências independentes ao assistente. A aprovação não certifica WCAG AA, nem comprova individualmente leitor de tela, zoom/reflow, movimento reduzido, contraste renderizado, compatibilidade Android/iOS ou encerramento real da sessão. Essas verificações específicas e o tratamento de erros de logout pela equipe DEV permanecem pendentes de evidência. PR #249 integrado à main em 02/12/2026. À época, recomendava-se manter o rascunho; situação atual registrada abaixo.
 
 
 ## Reconciliação documental — v1.6 (02/12/2026)
 
-PRs #248 e #249 integrados à main. Auditoria confirmou identidade dos três arquivos de tokens entre main e fix/134-menu-conta (54 tokens globais). A sincronização com as alterações posteriores da main deve ser confirmada separadamente. Mantêm-se a aprovação visual anterior e as pendências técnicas V01–V09, sem declarar novos testes executados. Preservar alterações recentes da equipe DEV na barra superior durante a integração.
+PRs #248 e #249 integrados à main. Auditoria confirmou identidade dos três arquivos de tokens entre main e fix/134-menu-conta (54 tokens globais). A sincronização posterior foi confirmada no registro v1.7 abaixo. Mantêm-se a aprovação visual anterior e as pendências técnicas V01–V09, sem declarar novos testes executados. Preservar alterações recentes da equipe DEV na barra superior durante a integração.
+
+## Registro de integração — v1.7 (02/12/2026)
+
+Merge local da main na branch publicado no commit `de7b4fe97b6c99e4e82a54be788f2a25d8763daf`. Comparação confirmou zero commits atrás da main e identidade dos três arquivos de tokens (54 globais). CSS preservou decisões aprovadas e incorporou centralização das abas até 640 px. PR #250 aberto, Ready for review por autorização do responsável, sem merge na main. Validações V01–V09 permanecem pendentes de evidência específica. Inspeção estática: avaliar com DEV erros de logout; validar seta em movimento reduzido, precedência display:block nos links e anúncio do contador Contatos. Não são mudanças de implementação aprovadas.
