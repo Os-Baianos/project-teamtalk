@@ -28,7 +28,7 @@ export async function enviarContatoAction(destino: Destino, pessoaId: string): P
   return gravar(destino, { texto, contato_ref: pessoaId }, texto);
 }
 
-export async function criarEnqueteAction(destino: Destino, pergunta: string, opcoes: string[], multipla: boolean): Promise<Retorno> {
+export async function criarEnqueteAction(destino: Destino, pergunta: string, opcoes: string[], multipla: boolean, anonima = false): Promise<Retorno> {
   const q = pergunta.trim();
   const ops = opcoes.map((o) => o.trim()).filter(Boolean);
   if (!q) return { ok: false, mensagem: "Escreva a pergunta." };
@@ -39,7 +39,7 @@ export async function criarEnqueteAction(destino: Destino, pergunta: string, opc
   const r = await gravar(destino, { texto: q, enquete: true }, `Enquete: ${q}`);
   if (!r.ok) return r;
   const supabase = await criarClienteServidor();
-  const { data } = await supabase.rpc("enquete_definir", { msg: r.mensagem.id, opcoes: ops, multipla });
+  const { data } = await supabase.rpc("enquete_definir", { msg: r.mensagem.id, opcoes: ops, multipla, anonima });
   if (data !== true) {
     await supabase.rpc("apagar_mensagem", { msg: r.mensagem.id });
     return { ok: false, mensagem: "Não foi possível criar a enquete." };

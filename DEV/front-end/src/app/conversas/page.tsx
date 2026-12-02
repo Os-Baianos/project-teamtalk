@@ -263,9 +263,9 @@ export default function PaginaConversas() {
       acrescentar(r.mensagem);
       return null;
     },
-    aoCriarEnquete: async (pergunta: string, opcoes: string[], multipla: boolean) => {
+    aoCriarEnquete: async (pergunta: string, opcoes: string[], multipla: boolean, anonima: boolean) => {
       if (!ativa) return "Escolha uma conversa.";
-      const r = await criarEnqueteAction({ contatoId: ativa.id }, pergunta, opcoes, multipla);
+      const r = await criarEnqueteAction({ contatoId: ativa.id }, pergunta, opcoes, multipla, anonima);
       if (!r.ok) return r.mensagem;
       acrescentar(r.mensagem);
       return null;
