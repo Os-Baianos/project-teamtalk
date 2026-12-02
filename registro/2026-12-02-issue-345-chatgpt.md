@@ -2,7 +2,7 @@
 
 Quem: ChatGPT (OpenAI), em colaboração com Luana
 Data: 2026-12-02
-PR: a preencher após abertura
+PR: https://github.com/Os-Baianos/project-teamtalk/pull/351
 
 ## O que foi feito
 - Atualizada a versão colorida do logo para a paleta ativa dos tokens compartilhados.
@@ -22,6 +22,6 @@ PR: a preencher após abertura
 - Consultar `UI-UX/LOGO-HANDOFF.md` para escolher a variante e aplicar tamanhos e área de proteção.
 
 ## Pendências e dúvidas
-- Revisão visual do Gil.
+- Revisão visual do Gil solicitada no PR #351.
 - Verificação de contraste e legibilidade na aplicação renderizada.
 - Integração pelo Ace na barra superior e no favicon do front-end.
