@@ -70,12 +70,13 @@ export function DialogoContato({ carregar, aoEscolher, aoFechar }: {
 
 /** Criar uma enquete: pergunta, de 2 a 6 opções e se aceita várias respostas. */
 export function DialogoEnquete({ aoCriar, aoFechar }: {
-  aoCriar: (pergunta: string, opcoes: string[], multipla: boolean) => Promise<string | null>;
+  aoCriar: (pergunta: string, opcoes: string[], multipla: boolean, anonima: boolean) => Promise<string | null>;
   aoFechar: () => void;
 }) {
   const [pergunta, setPergunta] = useState("");
   const [opcoes, setOpcoes] = useState(["", ""]);
   const [multipla, setMultipla] = useState(false);
+  const [anonima, setAnonima] = useState(false);
   const [erro, setErro] = useState("");
   const [enviando, setEnviando] = useState(false);
   useEsc(aoFechar);
@@ -84,7 +85,7 @@ export function DialogoEnquete({ aoCriar, aoFechar }: {
   async function enviar(e: FormEvent) {
     e.preventDefault();
     setEnviando(true); setErro("");
-    const falha = await aoCriar(pergunta, opcoes, multipla);
+    const falha = await aoCriar(pergunta, opcoes, multipla, anonima);
     setEnviando(false);
     if (falha) setErro(falha); else aoFechar();
   }
@@ -109,6 +110,10 @@ export function DialogoEnquete({ aoCriar, aoFechar }: {
         <label className={grupos.interruptor}>
           <input type="checkbox" checked={multipla} onChange={(e) => setMultipla(e.target.checked)} />
           <span>Permitir várias respostas</span>
+        </label>
+        <label className={grupos.interruptor}>
+          <input type="checkbox" checked={anonima} onChange={(e) => setAnonima(e.target.checked)} />
+          <span>Enquete anônima (ninguém vê quem votou)</span>
         </label>
         {erro && <p className={grupos.erro} role="alert">{erro}</p>}
         <div className={grupos.acoes}>

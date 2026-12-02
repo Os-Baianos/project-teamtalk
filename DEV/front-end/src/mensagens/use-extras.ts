@@ -18,9 +18,15 @@ export function useExtras(meuId: string | null, mensagens: Mensagem[]) {
   const ids = useRef(idsEnquete);
   ids.current = idsEnquete;
 
+  // Só vale a leitura mais recente, e nunca enquanto um voto meu está a caminho (senão ela desfaz a escolha na tela).
+  const sequencia = useRef(0);
+  const emVoo = useRef(0);
+  const fila = useRef<Promise<unknown>>(Promise.resolve());
   const recarregar = useCallback(async () => {
     if (!meuId || !ids.current) return;
+    const minha = ++sequencia.current;
     const novas = await lerEnquetes(ids.current.split(","), meuId);
+    if (minha !== sequencia.current || emVoo.current > 0) return;
     setEnquetes((a) => ({ ...a, ...novas }));
   }, [meuId]);
 
@@ -36,7 +42,6 @@ export function useExtras(meuId: string | null, mensagens: Mensagem[]) {
     if (!meuId) return;
     const supabase = criarClienteNavegador();
     const canal = supabase.channel(`enquetes-${meuId}-${++contador}`)
-      .on("postgres_changes", { schema: "public", table: "enquete_votos", event: "*" }, () => void recarregar())
       .on("postgres_changes", { schema: "public", table: "enquetes", event: "*" }, () => void recarregar())
       .subscribe();
     return () => { supabase.removeChannel(canal); };
@@ -56,7 +61,10 @@ export function useExtras(meuId: string | null, mensagens: Mensagem[]) {
       });
       return { ...a, [msg]: { ...e, opcoes } };
     });
-    const ok = await votarEnquete(msg, opcao, marcar);
+    emVoo.current++;
+    // Um voto de cada vez, na ordem dos cliques.
+    const ok = await (fila.current = fila.current.then(() => votarEnquete(msg, opcao, marcar)).catch(() => false)) as boolean;
+    emVoo.current--;
     await recarregar();
     return ok;
   }

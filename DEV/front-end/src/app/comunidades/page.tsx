@@ -235,9 +235,9 @@ export default function PaginaComunidades() {
       acrescentar(r.mensagem);
       return null;
     },
-    aoCriarEnquete: async (pergunta: string, opcoes: string[], multipla: boolean) => {
+    aoCriarEnquete: async (pergunta: string, opcoes: string[], multipla: boolean, anonima: boolean) => {
       if (!ativa) return "Escolha uma comunidade.";
-      const r = await criarEnqueteAction({ grupoId: ativa.id }, pergunta, opcoes, multipla);
+      const r = await criarEnqueteAction({ grupoId: ativa.id }, pergunta, opcoes, multipla, anonima);
       if (!r.ok) return r.mensagem;
       acrescentar(r.mensagem);
       return null;

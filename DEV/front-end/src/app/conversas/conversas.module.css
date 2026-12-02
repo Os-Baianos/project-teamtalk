@@ -212,7 +212,7 @@
 .enquete { display: grid; gap: var(--espaco-2); min-width: min(16rem, 100%); }
 .enquetePergunta { overflow-wrap: anywhere; }
 .enquete small { color: var(--cor-secundaria); font-size: var(--fonte-xs); }
-.raiz .opcaoEnquete { position: relative; display: flex; align-items: center; gap: var(--espaco-2); width: 100%; padding: 8px 10px; overflow: hidden; border: var(--borda-fina) solid var(--cor-borda); border-radius: var(--raio-sm); background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.raiz .opcaoEnquete { position: relative; min-height: 2.75rem; touch-action: manipulation; -webkit-touch-callout: none; user-select: none; display: flex; align-items: center; gap: var(--espaco-2); width: 100%; padding: 8px 10px; overflow: hidden; border: var(--borda-fina) solid var(--cor-borda); border-radius: var(--raio-sm); background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .raiz .opcaoEnquete:disabled { cursor: default; }
 .opcaoEnquete > * { position: relative; z-index: 1; }
 .opcaoEnquete i { position: absolute; z-index: 0; inset: 0 auto 0 0; background: var(--cor-borda); opacity: .55; transition: width .3s ease; }
@@ -232,3 +232,15 @@
 .linhaContato > span:last-child { display: grid; min-width: 0; }
 .linhaContato strong { font-size: var(--fonte-base); }
 .linhaContato > span:last-child > span { font-size: var(--fonte-xs); color: var(--cor-secundaria); }
+.votantes { display: flex; flex: none; }
+.votantes > span { width: 1.4rem; height: 1.4rem; margin-left: -6px; overflow: hidden; border-radius: var(--raio-pill); border: 1.5px solid var(--cor-superficie); }
+.votantes > span:first-child { margin-left: 0; }
+.votantes > span > * { width: 100%; height: 100%; font-size: .7rem; }
+.votosDetalhe { display: grid; gap: var(--espaco-2); margin-top: var(--espaco-3); max-height: 14rem; overflow-y: auto; }
+.votosDetalhe h3 { margin: 0; font-size: var(--fonte-sm); color: var(--cor-secundaria); font-weight: var(--peso-medio); }
+.votosDetalhe section { display: grid; gap: 4px; }
+.votosDetalhe strong span { color: var(--cor-secundaria); font-weight: normal; }
+.votosDetalhe ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: var(--fonte-sm); }
+.votosDetalhe li { display: flex; align-items: center; gap: var(--espaco-2); }
+.votosDetalhe li > :first-child { width: 1.6rem; height: 1.6rem; font-size: .75rem; }
+.votosDetalhe em { font-size: var(--fonte-xs); color: var(--cor-secundaria); font-style: normal; }
