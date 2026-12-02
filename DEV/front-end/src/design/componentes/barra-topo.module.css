@@ -118,3 +118,7 @@ button.opcao:focus-visible { border-radius: var(--raio-sm); }
 /* Menu Conta: texto no meio da altura de cada faixa, entre uma linha divisória e a outra. */
 .email { display: flex; align-items: center; min-height: var(--toque-minimo); box-sizing: border-box; }
 .opcao, button.opcao { align-items: center; line-height: 1.2; }
+
+/* Os links do menu Conta eram "display: block" e ignoravam o alinhamento vertical: agora ficam no meio da faixa, como o menu do "+". */
+.suspenso > a.opcao, .suspenso > form { display: flex; align-items: center; }
+.suspenso > form > button.opcao { flex: 1; }
