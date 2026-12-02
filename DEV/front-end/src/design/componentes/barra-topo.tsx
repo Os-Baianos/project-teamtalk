@@ -85,7 +85,7 @@ export function BarraTopo() {
             {email && <div className={estilos.email}>{email}</div>}
               <Link href="/perfil" className={estilos.opcao}>Perfil</Link>
               <Link href="/conta/contatos" className={estilos.opcao}>
-                Contatos{pendentes > 0 && <span className={estilos.contagem}>{pendentes}</span>}
+                Contatos{pendentes > 0 && <span className={estilos.contagem} aria-label={`${pendentes} solicitações novas`}>{pendentes}</span>}
               </Link>
               <Link href="/configuracoes" className={estilos.opcao}>Configurações</Link>
               {dev && <Link href="/dev" className={estilos.opcao}>Admin</Link>}
