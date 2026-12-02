@@ -2,63 +2,76 @@
 
 ## Objetivo
 
-Apresentar, de forma geral, o que cada perfil pode realizar no TeamTalk. O sistema possui dois atores principais: **Funcionário** e **Administrador da TI**. O serviço de e-mail é representado como ator externo porque participa do envio das credenciais iniciais.
+Atualizado para o MVP integrado na `main` após o PR #110 (20/11/2026). O diagrama cobre os fluxos entregues na aplicação: autenticação e primeiro acesso, Inbox, conversas, mensagens de texto, PDF, leitura, preferências privadas e administração de contas, grupos e auditoria.
 
 ## Diagrama
 
 ```mermaid
 flowchart LR
-    F["👤 Funcionário"]
-    TI["🛡️ Administrador da TI"]
-    EMAIL["✉️ Serviço de e-mail"]
+  F["Funcionário"]
+  TI["Administrador TI"]
+  EMAIL["Provedor de e-mail"]
 
-    subgraph TT["TeamTalk — Aplicativo Web de Comunicação Interna"]
-        UC1(["Autenticar-se"])
-        UC2(["Alterar senha no primeiro acesso"])
-        UC3(["Consultar conversas"])
-        UC4(["Enviar mensagem de texto"])
-        UC5(["Receber mensagens"])
-        UC6(["Compartilhar arquivo PDF"])
-        UC7(["Consultar status de visualização"])
-        UC8(["Gerenciar contas de funcionários"])
-        UC9(["Cadastrar funcionário"])
-        UC10(["Bloquear ou desativar conta"])
-        UC11(["Controlar liberação gradual"])
-        UC12(["Encaminhar credenciais iniciais"])
-    end
+  subgraph TT["TeamTalk — aplicação web móvel"]
+    AUTH(["Entrar / encerrar sessão"])
+    PASS(["Trocar senha no primeiro acesso"])
+    INBOX(["Consultar Inbox e conversas autorizadas"])
+    PREF(["Alterar visualização, prioridade, situação e favorito"])
+    HISTORY(["Consultar histórico paginado"])
+    TEXT(["Enviar mensagem de texto"])
+    PDF(["Enviar / baixar PDF"])
+    READ(["Registrar e consultar leituras"])
+    ACC(["Consultar e administrar contas"])
+    GROUP(["Gerenciar grupos de liberação"])
+    AUDIT(["Consultar auditoria"])
+    EMAILFLOW(["Enviar credencial inicial"])
+  end
 
-    F --- UC1
-    F --- UC2
-    F --- UC3
-    F --- UC4
-    F --- UC5
-    F --- UC6
-    F --- UC7
-
-    TI --- UC1
-    TI --- UC8
-    TI --- UC9
-    TI --- UC10
-    TI --- UC11
-    TI --- UC12
-    EMAIL --- UC12
-
-    UC9 -.->|inclui| UC12
-    UC8 -.->|administra| UC10
+  F --- AUTH
+  F --- PASS
+  F --- INBOX
+  F --- PREF
+  F --- HISTORY
+  F --- TEXT
+  F --- PDF
+  F --- READ
+  TI --- AUTH
+  TI --- ACC
+  TI --- GROUP
+  TI --- AUDIT
+  TI --- EMAILFLOW
+  EMAIL --- EMAILFLOW
+  AUTH -.-> PASS
+  ACC -.-> EMAILFLOW
+  INBOX -.-> HISTORY
+  HISTORY -.-> TEXT
+  HISTORY -.-> PDF
+  HISTORY -.-> READ
 ```
 
-## Descrição dos atores
+## Atores e casos de uso
 
-| Ator | Responsabilidade |
+| Ator | Casos de uso |
 |---|---|
-| **Funcionário** | Acessa a plataforma com credenciais individuais, conversa com usuários autorizados, compartilha PDFs e consulta o status de visualização das mensagens. |
-| **Administrador da TI** | Cadastra e administra contas, controla bloqueios e desativações e coordena a liberação gradual dos usuários. Também utiliza a autenticação como usuário autorizado. |
-| **Serviço de e-mail** | Sistema externo utilizado para encaminhar as informações iniciais de acesso ao funcionário. |
+| Funcionário | Entrar, trocar senha inicial, consultar Inbox e conversas autorizadas, pesquisar resumos já carregados, organizar preferências privadas, consultar histórico, enviar texto/PDF e consultar leituras. |
+| Administrador TI | Autenticar-se; cadastrar, listar, consultar, bloquear, reativar, desativar e redefinir senha de contas; criar/habilitar/desabilitar grupos, administrar participantes e consultar auditoria. |
+| Provedor de e-mail | Serviço externo usado para encaminhar a credencial individual de primeiro acesso após cadastro ou redefinição. |
 
-## Observações
+## Regras refletidas no diagrama
 
-- O cadastro público não existe: a criação de contas é exclusiva da equipe de TI (RF04, RN01 e RN02).
-- No primeiro acesso, o funcionário precisa trocar a senha antes de utilizar as funcionalidades de comunicação (RF06 e RN04).
-- O compartilhamento de arquivos é limitado a PDF (RF11 e RF12).
-- O diagrama não inclui chamadas, áudio, imagens ou outros recursos fora do escopo inicial.
-- A administração de contas deve ser protegida por autorização no servidor, e não apenas pela ocultação de opções na interface (SEG04).
+- Não existe cadastro público; a criação de contas é exclusiva da TI.
+- O primeiro acesso exige troca de senha e novo login.
+- A Inbox lista conversas em que o usuário participa e para as quais está autorizado. Preferências de visualização, prioridade, situação e favorito são privadas por usuário.
+- A UI integrada permite consultar conversas existentes, mas não oferece diretório público nem fluxo de criação operacional de conversas.
+- Mensagens aceitas são texto ou PDF. O PDF é enviado por endpoint autenticado e baixado por rota autenticada.
+- A leitura é registrada por destinatário quando a mensagem recebida fica efetivamente visível, com foco, pelo intervalo definido na implementação.
+- A TI não recebe acesso implícito ao conteúdo de conversas: também precisa ser participante.
+- A restrição de dispositivo móvel aplica-se inclusive à TI. A identificação do dispositivo não substitui autenticação, RBAC ou RLS.
+
+## Situação e limites
+
+Os fluxos estão integrados na base de código, mas a homologação em aparelhos físicos, serviços remotos e ambiente publicado permanece nos roteiros #85–#88. O diagrama representa capacidades da aplicação integrada, não comprova aceite em produção.
+
+## Rastreabilidade
+
+[README e estado do MVP](../../README.md), [integração do MVP](../integracao-mvp.md), [contratos de autenticação](../contratos-auth.md), [administração](../contratos-admin.md), [grupos e auditoria](../contratos-grupos-auditoria.md), [e-mail inicial](../contratos-email-inicial.md) e [PDF](../contratos-pdf.md).

@@ -1,97 +1,19 @@
-# Design system mobile — TeamTalk
+# TeamTalk — Design System compartilhado
 
-Refs #74. Atende RF01, RF02, RNF01, RNF03, RNF04 e RNF14 da Issue #74, de `DIVISAO_TAREFAS.md` e de `docs/04-requisitos-de-interface.md`.
+Issue #132 — proposta aprovada pelo Gil nas etapas 1–4; revisão da Luana pendente.
 
-## Organização e estilos
+## Referência ativa
+O front-end em `DEV/front-end/src/design/estilos/tokens.css` é a referência da implementação. O handoff compartilhado fica em [tokens/](tokens/README.md). JSON é a fonte estruturada do handoff e CSS é gerado dele. Não importar o handoff na aplicação nem alterar DEV nesta issue.
 
-`estilos/tokens.css` é a fonte dos tokens; `estilos.css` os importa e mantém os estilos das telas existentes. O layout raiz do Next continua importando somente `@design/estilos.css`. Componentes em `componentes/` usam CSS Module para não alterar seletores de login, chat ou anexos. Importe componentes pelo alias `@design/componentes` ou pelo arquivo individual.
+Gil e Luana consultam o mesmo conjunto. Mudanças comuns exigem concordância dos dois e revisão em PR. As pranchas e documentos anteriores permanecem históricos; divergências funcionais devem ser encaminhadas a Produto.
 
-| Categoria | Tokens e uso |
-|---|---|
-| Marca | `--cor-primaria` (`#176b5b`), `--cor-primaria-hover`; paleta verde já presente na main e nos PRs #93/#94 |
-| Texto e superfícies | `--cor-texto`, `--cor-secundaria`, `--cor-superficie`, `--cor-fundo`, `--cor-selecionada` |
-| Estados | `--cor-erro`, `--cor-sucesso`, `--cor-atencao`, `--cor-informacao` e seus fundos; sempre acompanhar de texto |
-| Bordas | `--borda-fina`, `--cor-borda` para superfícies, `--cor-borda-controle` para identificar campos com contraste de pelo menos 3:1 |
-| Tipografia | `--fonte-familia` usa fontes do sistema; tamanhos `xs`, `sm`, `base`, `lg`, `xl` em rem; pesos normal/médio/forte e alturas de linha |
-| Espaçamento | `--espaco-1/2/3/4/5/6/8`: 4, 8, 12, 16, 20, 24 e 32 px com fonte raiz de 16 px |
-| Forma | `--raio-sm/md/lg/pill`, `--sombra-painel` |
-| Foco | `--cor-foco`, `--foco-espessura` (3 px), `--foco-distancia` (3 px) |
-| Toque | mínimo de 44 px; componentes usam `--toque-confortavel` (48 px) de largura mínima e altura mínima |
-| Leitura e movimento | `--largura-leitura`, `--duracao-interacao`; respeitar `prefers-reduced-motion` |
+Tema: #FF9900 primária, #161D26 topo, #006CE0 links/foco, #F5F5F5 fundo. Fonte: Amazon Ember, Helvetica Neue, Roboto, Arial, sans-serif. Alvo de toque do projeto: 44 px; confortável: 48 px. Botão compartilhado tem mínimo CSS de 32 px; verificar renderização. Contraste AA, foco e movimento reduzido são diretrizes, não certificação.
 
-Os testes verificam contraste AA (4,5:1 para texto), contraste dos controles/foco e preservação dos nomes de cor existentes. A paleta versionada é a referência desta entrega; mudanças de identidade devem ocorrer nesses tokens e passar pela revisão visual da equipe.
+`estilos/tokens.css` passa a importar o CSS compartilhado para compatibilidade com materiais legados. Os demais componentes e estilos históricos não são referência da aplicação atual. Consultar [Gil](Gil/README.md), [Luana](Luana/README.md) e [registro](tokens/REGISTRO_DE_DECISOES.md).
 
-## Componentes e contratos
+Validação de dependências, contraste e testes: etapa 6. Não há alterações no código DEV.
 
-| Componente | Contrato |
-|---|---|
-| `Botao` | Props nativas de button, incluindo ref; `variante` primaria/secundaria/discreta/perigo (todas desenhadas no laranja padrão do tema, sem botão de borda azul ou vermelha; a variante só indica o papel no código); `ocupado` bloqueia cliques e anuncia processamento; `expandido` ocupa toda a largura. `type="button"` por padrão; submit deve ser explícito. |
-| `Campo` | Props nativas de input, incluindo ref; exige `id` único e `rotulo`. `ajuda` e `erro` geram descrições associadas; erro usa `aria-invalid` e alerta. Preserva `aria-describedby` externo, autocomplete, inputMode, required, limites, leitura e desabilitação. |
-| `Badge` | Conteúdo textual e `tom` neutro/sucesso/atencao/erro/informacao. É informação estática, sem papel de botão ou anúncios automáticos. |
-| `CabecalhoMobile` | `titulo`, `subtitulo`, `acoes` e retorno opcional com `aoVoltar`/`rotuloVoltar`. Não cria ações sem callback. Renderiza o h1 da página. |
-| `NavegacaoMobile` | `itens` com id único, rótulo, ícone decorativo, contagem e desabilitação opcionais; `ativoId` e `aoSelecionar(id)` controlados pelo consumidor. Destino ativo usa `aria-current="page"`, sublinhado e cor. Contagens acima de 99 exibem 99+ e anunciam o valor completo. |
-| `Aviso` | Faixa informativa azul (`--cor-foco`) com ícone `informacao` e botão `fechar`; `role="status"`. Entra com animação suave e ao fechar encolhe e some em ~250 ms (sem animação quando o sistema pede menos movimento). Props: `children`, `aoFechar` opcional e `rotuloFechar` (padrão "Fechar aviso"). Usado no login para "Entre para continuar.". |
-| `MenuAcoes` | Botão "⋯" laranja (primário, 2,75 rem) que abre uma lista curta de ações no mesmo padrão do menu Conta: caixa escura `#161e2a`, borda `#5f6b7a`, divisórias `#3a4656`, texto `--cor-topo-texto`, hover `#232f3e` com texto `--cor-primaria`, ação perigosa `#ff8f8f`. Todos os menus do projeto (Conta, foto de perfil, mensagem, MenuAcoes) seguem esse visual; cartões com animação precisam elevar o cartão com o menu aberto (`:has([role="menu"])` + `z-index`). Use quando uma tela teria mais de uma ação secundária: deixe só a ação principal visível e esconda as demais aqui, em vez de empilhar botões. Props: `itens` (`id`, `rotulo`, `perigo` para vermelho, `confirmacao` opcional que troca a lista por "texto + Confirmar/Cancelar", `aoEscolher` que devolve texto de erro ou null) e `rotulo` do botão. Fecha ao clicar fora ou com Esc; `aria-haspopup="menu"`, itens com `role="menuitem"`. Usado no perfil de outra pessoa (Remover contato, Excluir conversa). Opcional: `gatilho` (conteúdo do botão no lugar do "⋯"), `paraCima` (abre acima, para menus no rodapé) e `icone` em cada item (traço de 1,9 na cor `--cor-primaria`). |
-| `LayoutMobile` | `cabecalho`, `navegacao` opcional e conteúdo. Uma instância por página, com um main e link de salto; `idConteudo` pode personalizar a âncora. Conteúdo central rolável; cabeçalho/navegação permanecem no fluxo sem sobreposição. |
+## Histórico preservado
+[Versão integral anterior, fixada no commit de origem](https://github.com/Os-Baianos/project-teamtalk/blob/d2af5a3e65e455e5490ca46ff39a9e4c4b9c1a00/UI-UX/README.md). As instruções antigas de integração, tema verde, dimensões e regras funcionais não constituem orientação vigente. O histórico permanece consultável sem reescrever os materiais aprovados.
 
-Prefira de dois a cinco destinos com rótulos curtos na navegação inferior. Use botões para alternar as vistas controladas da mesma aplicação; o contêiner implementa mudança de rota quando necessária. A seleção muda somente quando novas props forem fornecidas. A navegação não consulta permissões nem inclui um item administrativo automaticamente: o servidor deve fornecer apenas destinos autorizados e continuar protegendo cada página/API.
-
-`LayoutMobile` usa alturas `vh`, `svh` e `dvh` com fallback e permite rolagem em paisagem ou com teclado aberto. Cabeçalho e navegação respeitam safe areas; `viewportFit: "cover"` está no layout raiz. A escala do navegador permanece liberada. Campos usam ao menos 16 px para evitar zoom automático de foco no Safari. Não introduza alturas mínimas fixas maiores que o viewport ou barras fixas sobre o compositor.
-
-## Exemplo de montagem
-
-```tsx
-"use client";
-
-import { useState } from "react";
-import { CabecalhoMobile, LayoutMobile, NavegacaoMobile } from "@design/componentes";
-import type { ReactNode } from "react";
-
-export function AreaMobile({ conversas, conta }: { conversas: ReactNode; conta: ReactNode }) {
-  const [ativoId, definirAtivo] = useState("conversas");
-  return (
-    <LayoutMobile
-      cabecalho={<CabecalhoMobile titulo={ativoId === "conversas" ? "Conversas" : "Conta"} />}
-      navegacao={<NavegacaoMobile
-        itens={[{ id: "conversas", rotulo: "Conversas" }, { id: "conta", rotulo: "Conta" }]}
-        ativoId={ativoId}
-        aoSelecionar={definirAtivo}
-      />}
-    >
-      {ativoId === "conversas" ? conversas : conta}
-    </LayoutMobile>
-  );
-}
-```
-
-`GaleriaDesignSystem`, em `@design/exemplos/galeria`, fornece uma referência navegável de estados e componentes. A fixture Vite em `testes/fixture/` monta a galeria somente para desenvolvimento/teste, sem criar rota de produto nem consultar serviços. Para abrir localmente: `npx vite --config design-em-react/testes/vite.config.ts --host 127.0.0.1` na raiz.
-
-## Integração com as entregas em andamento
-
-Os PRs #93 (`4b960ca`), #94 (`15c9b3b`) e #104 (`31a7725`) foram consultados; seguem separados da main de origem (`31be7e7`). Esta branch não incorpora as implementações deles.
-
-- **PR #93 — login/primeiro acesso:** `Campo` preserva `name="usuario"`, `autocomplete="username"` e `type="email"`; senha de login mantém `current-password` e nova senha/confirmação mantêm `new-password`. `Botao type="submit"` pode receber as ações de formulário existentes. Nenhuma regra de autenticação precisa mudar. Ao integrar os estilos, manter o import dos tokens no topo e remover declarações de cor duplicadas em `:root`.
-- **PR #94 — conversas:** preservar `aoSelecionarConversa(id)` e `aoEnviarMensagem(conversaId, conteudo): Promise<void>`. Cabeçalho pode receber retorno `() => aoSelecionarConversa("")`. O componente `TelaConversas` já renderiza main; não o aninhe diretamente dentro de outro main. Ao adotar `LayoutMobile`, extraia o conteúdo da tela e substitua seu main externo na integração. Não mantenha `height: 100svh`/`min-height: 560px` no filho, pois o conteúdo deve caber na área central disponível. Não criar rotas ou estados de mensagem fictícios nesta etapa.
-- **PR #104 — PDF:** os tokens mantêm os nomes `--cor-*` usados por `SeletorAnexoPdf`. O CSS Module do seletor permanece isolado. Montar o seletor em coluna com o compositor, manter `arquivo`, `limiteMaximoBytes`, `aoAlterarArquivo` e `desabilitado`; envio de PDF continua em callback separado. O design system não altera validação, accept ou upload. Na integração do `vitest.config.ts`, conservar os aliases/JSX automático e a exclusão do teste Playwright da suíte Vitest; `jsdom` é a mesma dependência de teste adotada no PR #104.
-
-Toda a apresentação recebe dados e ações por props. Não importar Supabase, clientes de servidor, credenciais ou storage do navegador. Não há novas rotas Next, alterações de banco ou dependência dos PRs abertos para executar esta entrega.
-
-## Verificação reproduzível
-
-Na raiz:
-
-```sh
-npm install
-npm run typecheck --workspace 'base(tempval)'
-npm run lint --workspace 'base(tempval)'
-npm test --workspace 'base(tempval)'
-npm run build --workspace 'base(tempval)'
-npx playwright install --with-deps chromium webkit
-npm run test:mobile --workspace 'base(tempval)'
-```
-
-Os testes `*.test.ts` do Vitest verificam contratos, interação, bloqueio durante processamento, descrições acessíveis, retorno, seleção controlada, gerenciadores de senha, contraste e separação de camadas. Os testes `mobile.test.ts` rodam separadamente em Chromium com perfil Android e WebKit com perfil iPhone: navegação por toque, foco por teclado, largura/rolagem em 320×568, 390×844 e 844×390, controles >= 44 px, fonte dos campos, ampliação de texto e movimento reduzido. O build Next confirma a importação dos tokens; a galeria usa os mesmos arquivos de componentes e estilos.
-
-Os perfis automatizados exercitam os motores de navegador em emulação, sem equivaler a aparelhos reais. Na homologação de Chrome Android e Safari iOS, registrar versão/aparelho e conferir teclado virtual e barras do navegador, recortes físicos, rotação, zoom de 200%, TalkBack/VoiceOver, gerenciador de senhas e seletor nativo de PDF ao integrar #104. O bloqueio de desktop segue no middleware existente.
-
-O workflow `.github/workflows/design-system.yml` executa os mesmos comandos e a suíte mobile no GitHub Actions, com screenshots e traces em `design-system-mobile`. Para usar um Chromium já instalado no desenvolvimento, forneça `PLAYWRIGHT_CHROMIUM_EXECUTABLE` com o caminho do executável. O restante da suíte continua usando o WebKit instalado pelo Playwright.
+[Auditoria de dependências](tokens/DEPENDENCIAS.md): cobertura parcial; remoção de cópias bloqueada até verificação integral.

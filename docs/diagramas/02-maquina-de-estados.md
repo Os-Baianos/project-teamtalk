@@ -1,70 +1,74 @@
-# Diagrama de máquina de estados — ciclo de vida da mensagem
+# Diagrama de máquina de estados — conta, sessão e leitura de mensagem
 
 ## Objetivo
 
-Representar os estados pelos quais uma mensagem passa no TeamTalk. O fluxo mostra a tentativa de envio, a confirmação de gravação pelo servidor, a visualização pelo destinatário e o tratamento de falha.
+Representar estados que existem no modelo integrado do TeamTalk. O status da conta é persistido em `public.users`; a sessão é avaliada no servidor; a leitura é registrada por destinatário em `message_reads`. Os rótulos de envio exibidos na interface são estados de interação, não uma coluna de estado em `messages`.
 
-## Diagrama
+## 1. Ciclo de vida da conta
 
 ```mermaid
 stateDiagram-v2
-    direction LR
-
-    [*] --> Preparada : usuário aciona enviar
-    Preparada --> Enviando : aplicativo inicia requisição
-
-    Enviando --> Enviada : servidor valida e persiste
-    Enviando --> FalhaNoEnvio : erro de rede ou rejeição
-
-    FalhaNoEnvio --> Enviando : usuário tenta novamente
-    FalhaNoEnvio --> [*] : usuário abandona envio
-
-    Enviada --> Visualizada : destinatário abre a conversa
-    Visualizada --> [*]
-
-    note right of Preparada
-      Mensagem composta no aplicativo.
-      Pode conter texto e, opcionalmente,
-      um arquivo PDF permitido.
-    end note
-
-    note right of Enviada
-      O servidor confirmou a persistência.
-      Isso não representa um status
-      separado de entrega ao dispositivo.
-    end note
-
-    note right of Visualizada
-      O sistema registra a visualização
-      para atender ao requisito RF10.
-    end note
+  [*] --> pending: perfil criado no Auth
+  pending --> active: TI autoriza
+  pending --> disabled: TI desativa
+  active --> blocked: TI bloqueia
+  active --> disabled: TI desativa
+  blocked --> active: TI reativa
+  blocked --> disabled: TI desativa
+  disabled --> active: TI reativa, se permitido
+  disabled --> [*]
+  note right of active
+    Funcionário também precisa
+    pertencer a grupo habilitado.
+  end note
 ```
 
-## Estados
+Valores efetivos do enum: `pending`, `active`, `blocked` e `disabled`. A autorização do funcionário exige conta ativa e participação em pelo menos um grupo habilitado. Admin TI ativo tem exceção para funções administrativas, mas não para ler conversas sem participação.
 
-| Estado | Significado |
-|---|---|
-| **Preparada** | O usuário terminou de compor a mensagem e acionou o envio. |
-| **Enviando** | O aplicativo está encaminhando a mensagem ao servidor por conexão segura. |
-| **Enviada** | O servidor validou a operação e persistiu a mensagem. |
-| **Falha no envio** | A tentativa não foi concluída, por exemplo, por falha de conexão ou rejeição de validação. |
-| **Visualizada** | O destinatário abriu a conversa e o sistema registrou a visualização. |
+## 2. Primeiro acesso e sessão
 
-## Eventos e condições
+```mermaid
+stateDiagram-v2
+  [*] --> Login
+  Login --> SessaoValidada: credenciais aceitas
+  Login --> Login: credenciais inválidas
+  SessaoValidada --> TrocaObrigatoria: must_change_password = true
+  TrocaObrigatoria --> TrocaObrigatoria: validação falha
+  TrocaObrigatoria --> NovoLogin: senha alterada no Auth / trigger / logout
+  SessaoValidada --> AcessoNormal: conta autorizada e senha definitiva
+  NovoLogin --> AcessoNormal: novo login + autorização
+  AcessoNormal --> SessaoExpirada: prazo absoluto excedido
+  AcessoNormal --> AcessoRevogado: conta/grupo/permissão revogada
+  SessaoExpirada --> Login
+  AcessoRevogado --> Login
+```
 
-- **Enviar:** inicia a tentativa de envio.
-- **Confirmação do servidor:** leva ao estado Enviada quando a mensagem é aceita e persistida.
-- **Falha de rede ou validação:** leva ao estado Falha no envio.
-- **Tentar novamente:** inicia uma nova tentativa após uma falha.
-- **Abrir conversa:** quando o destinatário visualiza a mensagem, o estado passa para Visualizada.
+A validade padrão técnica é 12 horas desde o login por senha; renovação de token não reinicia esse prazo. A autorização é reavaliada no servidor e reforçada por RLS. Dispositivo bloqueado é recusado antes da consulta ao Supabase.
 
-## Regras importantes
+## 3. Ciclo de leitura da mensagem
 
-1. O servidor deve validar a sessão e a autorização do usuário antes de aceitar a operação (SEG04).
-2. Se houver arquivo anexado, o conteúdo real, o tipo e o tamanho devem ser validados; a extensão do arquivo, sozinha, não é suficiente (RNF11 e SEG05).
-3. O estado Enviada significa que o servidor confirmou a persistência. O documento de requisitos não especifica um estado independente chamado Entregue; por isso, ele não foi inventado neste diagrama.
-4. A visualização deve ser registrada e disponibilizada conforme as permissões de acesso (RF10, RNF12 e SEG04).
+```mermaid
+stateDiagram-v2
+  [*] --> Persistida: mensagem text/pdf confirmada pelo servidor
+  Persistida --> Disponivel: conversa autorizada recebe atualização
+  Disponivel --> NaoLida: ainda sem recibo para destinatário
+  NaoLida --> Lida: mensagem exibida com foco por >= 300 ms
+  Lida --> Lida: POST repetido / consultas seguintes
+  note right of Lida
+    message_reads mantém um recibo
+    por message_id + user_id.
+  end note
+```
+
+O estado lido é individual por destinatário. Em conversa com vários destinatários, o estado agregado só fica lido quando todos os destinatários aplicáveis possuem recibo. Receber evento, carregar histórico ou deixar a mensagem fora do viewport não registra leitura.
+
+## 4. Envio e falhas na interface
+
+- A interface apresenta estados de carregamento, envio pendente e falha.
+- O estado de sucesso só aparece após confirmação do servidor.
+- Em falha, o usuário pode tentar novamente conscientemente.
+- Não há estado persistido independente chamado `delivered`/“entregue” no modelo de dados.
 
 ## Rastreabilidade
 
-RF08, RF09, RF10, RF11, RF12, RF14, RNF06, RNF08, RNF11, RNF12, SEG03, SEG04, SEG05 e SEG06.
+[Modelo de dados](../06-modelo-de-dados.md), [contratos de autenticação](../contratos-auth.md), [integração do MVP](../integracao-mvp.md) e roteiros de [QA #86](../qa/86-auth-sessao-admin.md) e [QA #87](../qa/87-chat-privacidade-leitura.md).

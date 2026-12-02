@@ -1,0 +1,188 @@
+{
+  "nome": "TeamTalk",
+  "versao": "2.0-proposta",
+  "issue": 132,
+  "status": "Etapas 1–4 aprovadas pelo Gil; revisão da Luana pendente",
+  "referencia": {
+    "commit": "d2af5a3e65e455e5490ca46ff39a9e4c4b9c1a00",
+    "arquivo": "DEV/front-end/src/design/estilos/tokens.css"
+  },
+  "color_scheme": "light",
+  "globais": {
+    "cores": {
+      "--cor-texto": "#0f141a",
+      "--cor-secundaria": "#545b64",
+      "--cor-primaria": "#ff9900",
+      "--cor-primaria-hover": "#ec7211",
+      "--cor-superficie": "#ffffff",
+      "--cor-fundo": "#f5f5f5",
+      "--cor-borda": "#d5dbdb",
+      "--cor-borda-controle": "#7d8998",
+      "--cor-foco": "#006ce0",
+      "--cor-erro": "#d91515",
+      "--cor-erro-fundo": "#fff0ef",
+      "--cor-sucesso": "#037f0c",
+      "--cor-sucesso-fundo": "#f0faf6",
+      "--cor-atencao": "#76520a",
+      "--cor-atencao-fundo": "#fff5d6",
+      "--cor-informacao": "#165b9b",
+      "--cor-informacao-fundo": "#edf5ff",
+      "--cor-selecionada": "#f2f8fd",
+      "--cor-topo": "#161d26",
+      "--cor-topo-borda": "#424650",
+      "--cor-topo-texto": "#f9f9fa",
+      "--cor-topo-texto-suave": "#c6c6cd",
+      "--cor-sobre-primaria": "#0f141a",
+      "--cor-link": "#006ce0"
+    },
+    "tipografia": {
+      "--fonte-familia": "\"Amazon Ember\", \"Helvetica Neue\", Roboto, Arial, sans-serif",
+      "--fonte-xs": "0.75rem",
+      "--fonte-sm": "0.875rem",
+      "--fonte-base": "1rem",
+      "--fonte-lg": "1.25rem",
+      "--fonte-xl": "1.75rem",
+      "--peso-normal": "400",
+      "--peso-medio": "600",
+      "--peso-forte": "700",
+      "--linha-texto": "1.5",
+      "--linha-titulo": "1.2"
+    },
+    "espacamentos": {
+      "--espaco-1": "0.25rem",
+      "--espaco-2": "0.5rem",
+      "--espaco-3": "0.75rem",
+      "--espaco-4": "1rem",
+      "--espaco-5": "1.25rem",
+      "--espaco-6": "1.5rem",
+      "--espaco-8": "2rem"
+    },
+    "bordas_e_raios": {
+      "--borda-fina": "1px",
+      "--raio-sm": "0.5rem",
+      "--raio-md": "0.75rem",
+      "--raio-lg": "1.25rem",
+      "--raio-pill": "999px"
+    },
+    "acessibilidade": {
+      "--foco-espessura": "3px",
+      "--foco-distancia": "3px",
+      "--toque-minimo": "44px",
+      "--toque-confortavel": "48px"
+    },
+    "layout": {
+      "--largura-leitura": "44rem"
+    },
+    "efeitos": {
+      "--sombra-painel": "0 1px 4px rgb(0 0 0 / 8%)"
+    },
+    "movimento": {
+      "--duracao-interacao": "150ms"
+    }
+  },
+  "componentes_observados": {
+    "chat": {
+      "fonte": "DEV/front-end/src/app/conversas/conversas.module.css",
+      "valores": {
+        "fundo": "#efeae2",
+        "enviada": "#fff0d4",
+        "recebida": "var(--cor-superficie)",
+        "raio_recebida": "10px 10px 10px 2px",
+        "raio_enviada": "10px 10px 2px 10px",
+        "padding_balao": "7px 10px 6px",
+        "fonte_balao": "1rem",
+        "linha_balao": "1.4",
+        "sombra_balao": "0 1px 1px rgb(0 0 0 / 12%)",
+        "largura_maxima_balao": "min(36rem, 78%)",
+        "largura_maxima_mobile": "88%",
+        "largura_lista": "22rem",
+        "media_mobile": "(max-width: 719px)",
+        "fonte_horario": "0.7rem",
+        "raio_data": "var(--raio-sm)",
+        "padding_data": "4px 12px",
+        "botao_enviar": "2.75rem",
+        "opacidade_enviar_desativado": ".5",
+        "altura_maxima_campo": "140px",
+        "raio_campo": "1.4rem",
+        "altura_minima_campo": "2.75rem",
+        "avatar_autor": "2rem",
+        "busca_altura_minima": "2.25rem",
+        "icone_chat": "2.25rem",
+        "gatilho_menu_mensagem": "1.75rem",
+        "menu_mensagem_largura_minima": "11rem",
+        "anexo_raio": "6px",
+        "imagem_largura": "18rem",
+        "imagem_altura_maxima": "20rem",
+        "miniatura": "2.5rem",
+        "dialogo_largura": "min(24rem, 100%)"
+      }
+    },
+    "menu_acoes": {
+      "fonte": "DEV/front-end/src/design/componentes/menu-acoes.module.css",
+      "valores": {
+        "fundo": "#161e2a",
+        "borda": "#5f6b7a",
+        "divisoria": "#3a4656",
+        "hover": "#232f3e",
+        "perigo": "#ff8f8f",
+        "texto": "var(--cor-topo-texto)",
+        "texto_hover": "var(--cor-primaria)",
+        "foco": "#fff",
+        "raio": "var(--raio-md)",
+        "largura_minima": "12rem",
+        "sombra": "0 8px 24px rgb(0 0 0 / 45%)",
+        "gatilho_redondo": "2.75rem",
+        "padding_item": "var(--espaco-2) var(--espaco-4)",
+        "fonte_item": "var(--fonte-sm)",
+        "animacao": ".15s"
+      }
+    },
+    "botao": {
+      "fonte": "DEV/front-end/src/design/componentes/design-system.module.css",
+      "valores": {
+        "altura_minima": "2rem",
+        "largura_minima": "2rem",
+        "padding": "0.125rem var(--espaco-5)",
+        "borda": "2px solid transparent",
+        "raio": "var(--raio-pill)",
+        "fundo": "var(--cor-primaria)",
+        "hover": "var(--cor-primaria-hover)",
+        "texto": "var(--cor-sobre-primaria)",
+        "peso": "var(--peso-forte)",
+        "opacidade_desativado": ".6"
+      }
+    },
+    "campo": {
+      "fonte": "DEV/front-end/src/design/componentes/design-system.module.css",
+      "valores": {
+        "altura_minima": "var(--toque-confortavel)",
+        "padding": "var(--espaco-3)",
+        "raio": "var(--raio-sm)",
+        "borda": "var(--borda-fina) solid var(--cor-borda-controle)",
+        "fonte": "max(16px, var(--fonte-base))",
+        "placeholder": "var(--cor-secundaria)",
+        "erro": "var(--cor-erro)",
+        "fundo_desativado": "var(--cor-fundo)"
+      }
+    },
+    "avatar": {
+      "fonte": "DEV/front-end/src/contatos/avatar.module.css",
+      "valores": {
+        "largura": "var(--toque-minimo)",
+        "altura": "var(--toque-minimo)",
+        "raio": "var(--raio-pill)",
+        "fundo": "var(--cor-selecionada)",
+        "iniciais": "var(--cor-primaria)",
+        "peso": "var(--peso-forte)"
+      }
+    },
+    "barra_topo": {
+      "fonte": "DEV/front-end/src/design/componentes/barra-topo.module.css",
+      "valores": {
+        "fundo": "var(--cor-topo)",
+        "texto": "var(--cor-topo-texto)",
+        "menu_aberto": "#44b9ff"
+      }
+    }
+  }
+}
