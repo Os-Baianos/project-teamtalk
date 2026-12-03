@@ -15,7 +15,7 @@ export const regrasEmail = (email: string): Regra[] => [
 ];
 
 export const regrasSenha = (senha: string): Regra[] => [
-  { texto: "Pelo menos 4 caracteres", ok: senha.length >= 4 },
+  { texto: "Pelo menos 6 caracteres", ok: senha.length >= 6 },
   { texto: "No máximo 72 caracteres", ok: senha.length <= 72 },
 ];
 
