@@ -43,7 +43,7 @@ export function TelaCadastro() {
     evento.preventDefault();
     if (!todasOk(...Object.values(regras))) {
       setValidados({ nome: true, arroba: true, email: true, senha: true, confirmacao: true });
-      if (!todasOk(regras.senha)) setMensagem("A senha precisa ter de 4 a 72 caracteres.");
+      if (!todasOk(regras.senha)) setMensagem("A senha precisa ter de 6 a 72 caracteres.");
       return;
     }
     setEnviando(true);
