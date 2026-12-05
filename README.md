@@ -80,7 +80,7 @@ Fonte: [template](base(tempval)/.env.example) e [validador do servidor](controle
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Sempre, inclusive build | Chave pública anon/publishable desse projeto; nunca service role. |
 | `SUPABASE_SERVICE_ROLE_KEY` | Execução completa de administração e PDF; obrigatória com e-mail habilitado | Segredo exclusivamente do servidor. Login/testes/build com e-mail desabilitado não o exigem. |
 | `SESSAO_MAX_HORAS` | Opcional; padrão `12` | Número positivo de horas, contado do login por senha de cada sessão. |
-| `PDF_MAX_BYTES` | Opcional; manter explícito para homologação | Template: `4000000` bytes. Na Vercel, padrão e teto de configuração `4000000`; fora dela, padrão do parser `10485760` (10 MiB). UI e servidor usam o mesmo limite. |
+| `PDF_MAX_BYTES` | Configuração do limite de PDF | Limite funcional acordado: `50000000` bytes (50 MB). A rota direta por Vercel Function ainda não suporta esse corpo (teto aproximado de 4,5 MB); a configuração de 50 MB só deve ser ativada após adaptação e homologação do ingresso de upload. UI e servidor devem usar o mesmo limite efetivamente suportado. |
 | `EMAIL_PROVIDER` | `resend` para cadastro/reset funcionais | Ausente/`disabled`: não envia e-mail; cadastro/reset retornam 503 antes das mutações. |
 | `EMAIL_FROM` | Com `resend` | Um remetente corporativo verificado, sem lista de destinatários. |
 | `EMAIL_API_KEY` | Com `resend` | Chave privada do provedor, somente no servidor. |

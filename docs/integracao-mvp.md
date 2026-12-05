@@ -80,7 +80,7 @@ npm run build
 
 Copiar o template de ambiente e substituir a chave pública por uma anon/publishable válida. Para build de CI, podem ser usados valores públicos fictícios com formato válido; eles não dão acesso a um projeto Supabase. Administração, e-mail e PDF exigem configuração real apenas no ambiente de execução.
 
-Na Vercel, `PDF_MAX_BYTES=4000000`. O valor padrão nesse hosting também é 4.000.000; valores maiores são recusados. O seletor recebe do servidor exatamente o limite usado pelo parser. O Storage permanece privado e o download passa novamente pela sessão/participação. `service_role` e segredos de e-mail nunca recebem prefixo `NEXT_PUBLIC_`.
+O limite funcional acordado para PDFs é **50 MB (50.000.000 bytes)**, conforme decisão registrada na [Issue #347](https://github.com/Os-Baianos/project-teamtalk/issues/347). A integração atual por Vercel Function limita o corpo da requisição a aproximadamente 4,5 MB; portanto, o limite de 50 MB ainda depende de adaptar o caminho de upload e homologar a solução. Não aumentar `PDF_MAX_BYTES` na rota atual nem liberar upload direto sem validação real no servidor. O seletor deve receber do servidor o limite efetivamente suportado. O Storage permanece privado e o download passa novamente pela sessão/participação. `service_role` e segredos de e-mail nunca recebem prefixo `NEXT_PUBLIC_`.
 
 ## Verificação e aceite
 

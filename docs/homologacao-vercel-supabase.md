@@ -99,7 +99,7 @@ Cadastrar em **Settings → Environment Variables**, somente no escopo **Preview
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Pública; obrigatória | anon JWT ou `sb_publishable_*` do mesmo projeto; nunca service_role/secret |
 | `SESSAO_MAX_HORAS` | Servidor; opcional | Decimal positivo; padrão `12`; `0.001` somente no ensaio temporário de expiração |
 | `SUPABASE_SERVICE_ROLE_KEY` | **Segredo do servidor**; necessário em #100/#102/#103/#106 | service_role JWT ou `sb_secret_*` do Supabase de homologação |
-| `PDF_MAX_BYTES` | Servidor; definir para #102 na Vercel | **`4000000`**, mesmo limite fornecido ao seletor #104 |
+| `PDF_MAX_BYTES` | Servidor; limite funcional acordado | **`50000000` bytes (50 MB)** após adaptar e homologar o ingresso de upload; a rota direta por Vercel Function permanece limitada pelo teto de payload e não suporta esse valor. Até a adaptação, manter a configuração compatível com o endpoint atual e registrar o requisito de 50 MB como bloqueado. |
 | `EMAIL_PROVIDER` | Servidor; opcional até #103 | `disabled` por padrão; `resend` habilita o adaptador de #103 |
 | `EMAIL_FROM` | Servidor; com resend | Um endereço individual de domínio verificado, sem display name/lista |
 | `EMAIL_API_KEY` | **Segredo do servidor**; com resend | Chave restrita do provedor; jamais `NEXT_PUBLIC_*` |
@@ -114,9 +114,9 @@ Segredos opcionais não são retornados pelo parser nem colocados em `NextConfig
 
 ### Limite de PDFs
 
-O #102 tem padrão de **10 MiB**, mas Functions Vercel limitam payload a **4,5 MB**. Para ativar #102 na Vercel, definir `PDF_MAX_BYTES=4000000`, alinhando aplicação, seletor e Storage. O parser rejeita valor explícito maior nesse hosting; na Vercel, o padrão efetivo também é 4.000.000 bytes. Fora desse hosting, o padrão local permanece 10 MiB. Testar multipart perto do limite e resposta 413 do proxy. O limite também afeta respostas de download e anexos maiores já existentes.
+A decisão da equipe registrada na [Issue #347](https://github.com/Os-Baianos/project-teamtalk/issues/347) estabelece **50 MB (50.000.000 bytes) por PDF**. Entretanto, Vercel Functions limitam o payload de entrada a aproximadamente **4,5 MB**, portanto a rota HTTP direta atual não consegue receber um PDF de 50 MB. O requisito só poderá ser considerado atendido na Vercel após adaptar o ingresso do arquivo para suportar esse volume, mantendo validação do conteúdo real no servidor, bucket privado e autorização por conversa. Não contornar o limite liberando upload direto não validado nem declarar 50 MB suportados apenas por alterar `PDF_MAX_BYTES`. Até a adaptação e homologação, registrar o upload de 50 MB como bloqueado pela infraestrutura. Testar o limite exato e limite+1 no caminho definitivo, incluindo overhead multipart quando aplicável.
 
-Se forem exigidos 10 MiB no hosting, registrar bloqueio e aprovar arquitetura que mantenha validação real no servidor e bucket privado antes da publicação. Não abrir bucket nem liberar upload direto não validado como contorno.
+A arquitetura alternativa deve manter validação do conteúdo real no servidor, autorização do participante e bucket privado antes de persistir/confirmar a mensagem. Não abrir bucket nem liberar upload direto não validado como contorno.
 
 ## 6. Supabase Auth e migrations
 
